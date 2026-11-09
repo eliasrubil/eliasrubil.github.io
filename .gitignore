@@ -1,0 +1,20 @@
+# Salida del build (se regenera con `python build.py`; nunca se edita a mano)
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Herramientas de CI ejecutadas localmente
+.lighthouseci/
+lighthouse-reports/
+.lycheecache
+node_modules/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

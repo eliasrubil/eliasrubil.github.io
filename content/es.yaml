@@ -1,0 +1,107 @@
+# =============================================================================
+# Textos en ESPAÑOL (página por defecto, se publica en /).
+# Cada clave de este archivo tiene que existir también en content/en.yaml.
+# Los marcadores [[TODO: ...]] se resaltan en amarillo en la página y el build
+# los lista en la terminal.
+# =============================================================================
+
+meta:
+  lang_label: "ES"                # texto del switch de idioma
+  lang_name: "Español"            # nombre accesible del idioma
+  og_locale: "es_AR"
+  title: "Elias Rubil"            # título de la pestaña; podés sumar una bajada: "Elias Rubil — ..."
+  description: "[[TODO: descripción de 1 o 2 oraciones para buscadores y para la vista previa al compartir el link]]"
+
+nav:
+  skip: "Saltar al contenido"
+  sections_label: "Secciones"
+  language_label: "Idioma"
+  about: "Inicio"
+  timeline: "Trayectoria"
+  ideas: "Ideas"
+  widget: "Álgebra lineal"
+  interests: "Intereses"
+  contact: "Contacto"
+
+a11y:
+  new_tab: "(se abre en una pestaña nueva)"
+
+hero:
+  subtitle: "[[TODO: línea de subtítulo — qué estudiás y hacia dónde vas]]"
+  # Un párrafo por ítem de la lista.
+  bio:
+    - "[[TODO: bio corta, de 2 a 4 oraciones]]"
+  photo_alt: "Retrato de Elias Rubil"
+  photo_placeholder: "Espacio reservado para la foto"
+  cv_label: "Descargar CV"
+  cv_file: "assets/cv/CV_Elias_Rubil_ES.pdf"
+
+timeline:
+  heading: "Trayectoria"
+  present: "hoy"                  # fin de un rango en curso: "2024–hoy"
+  future: "A futuro"              # etiqueta de los hitos sin año
+  today: "Hoy"                    # marca sobre la barra
+  items:
+    tecnico:
+      title: "Técnico Aeronáutico"
+      place: 'E.E.S.T. N° 7 "IMPA"'
+      desc: "[[TODO: una línea sobre la tecnicatura]]"
+    ingenieria:
+      title: "Ingeniería Industrial"
+      place: "UNLP"
+      desc: "[[TODO: una línea sobre la carrera — año que cursás, orientación]]"
+    posgrado:
+      title: "Cursos de posgrado en matemática"
+      desc: "[[TODO: qué cursos y en qué institución]]"
+    devops:
+      title: "Club DevOps de la facultad"
+      desc: "[[TODO: qué hacés en el club]]"
+    futuro:
+      title: "Evaluando posibilidades de posgrado"
+      desc: "[[TODO: opcional — qué tipo de programas mirás; borrá esta línea si no querés descripción]]"
+
+now:
+  heading: "Ahora mismo"
+  items:
+    - "[[TODO: qué estás cursando hoy]]"
+    - "[[TODO: en qué proyecto estás trabajando]]"
+    - "[[TODO: qué estás estudiando por tu cuenta]]"
+    # - "[[TODO: cuarto ítem opcional]]"
+
+ideas:
+  heading: "Ideas que estoy trabajando"
+  link_label: "Ver proyecto"
+  status:
+    idea: "Idea"
+    dev: "En desarrollo"
+    live: "Funcionando"
+  items:
+    vuelos:
+      title: "Monitor de vuelos baratos"
+      desc: "[[TODO: qué problema resuelve y cómo funciona, en 1 o 2 oraciones]]"
+
+    # Ejemplos (descomentar junto con las entradas de data/site.yaml):
+    # ejemplo-dos:
+    #   title: "Título de la segunda idea"
+    #   desc: "Descripción corta de la segunda idea."
+    # ejemplo-tres:
+    #   title: "Título de la tercera idea"
+    #   desc: "Descripción corta de la tercera idea."
+
+# Solo se muestra cuando flags.show_widget es true en data/site.yaml.
+widget:
+  heading: "Álgebra lineal interactiva"
+  intro: "[[TODO: (solo si activás el widget) una oración que presente el visualizador]]"
+
+interests:
+  heading: "Otros intereses"
+  # Un párrafo por ítem de la lista.
+  body:
+    - "[[TODO: párrafo sobre otros intereses]]"
+
+contact:
+  heading: "Contacto"
+  email: "Email"
+  email_nojs: "Email: activá JavaScript para verlo"
+  linkedin: "LinkedIn"
+  github: "GitHub"

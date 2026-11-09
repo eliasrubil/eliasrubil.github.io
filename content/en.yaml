@@ -1,0 +1,105 @@
+# =============================================================================
+# Textos en INGLÉS (se publica en /en/).
+# Tiene exactamente las mismas claves que content/es.yaml.
+# =============================================================================
+
+meta:
+  lang_label: "EN"
+  lang_name: "English"
+  og_locale: "en_US"
+  title: "Elias Rubil"
+  description: "[[TODO: 1–2 sentence description for search engines and link previews]]"
+
+nav:
+  skip: "Skip to content"
+  sections_label: "Sections"
+  language_label: "Language"
+  about: "Home"
+  timeline: "Path"
+  ideas: "Ideas"
+  widget: "Linear algebra"
+  interests: "Interests"
+  contact: "Contact"
+
+a11y:
+  new_tab: "(opens in a new tab)"
+
+hero:
+  subtitle: "[[TODO: subtitle line — what you study and where you are heading]]"
+  # One paragraph per list item.
+  bio:
+    - "[[TODO: short bio, 2 to 4 sentences]]"
+  photo_alt: "Portrait of Elias Rubil"
+  photo_placeholder: "Placeholder for the photo"
+  cv_label: "Download CV"
+  cv_file: "assets/cv/CV_Elias_Rubil_EN.pdf"
+
+timeline:
+  heading: "Path"
+  present: "present"
+  future: "Future"
+  today: "Today"
+  items:
+    tecnico:
+      title: "Aeronautical Technician"
+      place: 'E.E.S.T. N° 7 "IMPA" (technical high school)'
+      desc: "[[TODO: one line about the technical degree]]"
+    ingenieria:
+      title: "Industrial Engineering"
+      place: "UNLP"
+      desc: "[[TODO: one line about the degree — current year, focus]]"
+    posgrado:
+      title: "Graduate courses in mathematics"
+      desc: "[[TODO: which courses and where]]"
+    devops:
+      title: "School of Engineering DevOps Club"
+      desc: "[[TODO: what you do in the club]]"
+    futuro:
+      title: "Exploring graduate programs"
+      desc: "[[TODO: optional — what kind of programs; delete this line for no description]]"
+
+now:
+  heading: "Right now"
+  items:
+    - "[[TODO: what you are taking this term]]"
+    - "[[TODO: the project you are working on]]"
+    - "[[TODO: what you are studying on your own]]"
+    # - "[[TODO: optional fourth item]]"
+
+ideas:
+  heading: "Ideas I'm working on"
+  link_label: "View project"
+  status:
+    idea: "Idea"
+    dev: "In progress"
+    live: "Up and running"
+  items:
+    vuelos:
+      title: "Cheap flight monitor"
+      desc: "[[TODO: what problem it solves and how it works, in 1–2 sentences]]"
+
+    # Examples (uncomment together with the entries in data/site.yaml):
+    # ejemplo-dos:
+    #   title: "Second idea title"
+    #   desc: "Short description of the second idea."
+    # ejemplo-tres:
+    #   title: "Third idea title"
+    #   desc: "Short description of the third idea."
+
+# Only shown when flags.show_widget is true in data/site.yaml.
+widget:
+  heading: "Interactive linear algebra"
+  intro: "[[TODO: (only if you enable the widget) one sentence introducing the visualizer]]"
+
+interests:
+  heading: "Other interests"
+  # One paragraph per list item.
+  body:
+    - "[[TODO: paragraph about other interests]]"
+
+contact:
+  heading: "Contact"
+  email: "Email"
+  email_nojs: "Email: enable JavaScript to see it"
+  linkedin: "LinkedIn"
+  github: "GitHub"

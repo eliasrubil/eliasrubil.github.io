@@ -1,0 +1,98 @@
+# Build, chequeos y deploy a GitHub Pages en cada push a main.
+#
+# Requiere (una sola vez): Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# Pasos del job "build":
+#   1. Instala Python y corre build.py            → si falla, no hay deploy
+#   2. Valida el HTML generado                    → si falla, no hay deploy
+#   3. Chequea links rotos (ci/lychee.toml)       → si falla, no hay deploy
+#   4. Lighthouse CI sobre las dos páginas        → solo informa, nunca bloquea
+#   5. Empaqueta dist/ y el job "deploy" lo publica
+name: Build y deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # permite lanzarlo a mano desde la pestaña Actions
+
+# Un solo deploy a la vez; si llega otro push, espera a que termine el anterior.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v5
+
+      # --- 1. Build -----------------------------------------------------------
+      - name: Instalar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Generar el sitio
+        run: python build.py
+
+      # Node solo se usa para las herramientas de chequeo (el sitio no lleva JS de terceros).
+      - name: Instalar Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # --- 2. HTML válido -----------------------------------------------------
+      - name: Validar HTML
+        run: npx --yes html-validate@11 --config ci/htmlvalidate.json "dist/**/*.html"
+
+      # --- 3. Links rotos -----------------------------------------------------
+      # Las exclusiones ([[TODO]], PDFs ausentes, etc.) se editan en ci/lychee.toml.
+      - name: Chequear links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config ci/lychee.toml 'dist/**/*.html'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # --- 4. Lighthouse (informativo) ----------------------------------------
+      # continue-on-error: un puntaje bajo o un fallo de la herramienta no frena el deploy.
+      - name: Lighthouse CI
+        continue-on-error: true
+        run: npx --yes @lhci/cli@0.16 autorun --config=ci/lighthouserc.json
+
+      - name: Guardar reportes de Lighthouse
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lighthouse-reports/
+          if-no-files-found: ignore
+
+      # --- 5. Paquete para Pages ----------------------------------------------
+      - name: Subir dist/ como artefacto de Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write      # publicar en GitHub Pages
+      id-token: write   # verificar el origen del deploy
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

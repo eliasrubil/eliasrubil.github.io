@@ -1,0 +1,88 @@
+# =============================================================================
+# Datos compartidos por los dos idiomas (lo que NO depende del idioma):
+# nombre, URLs, flags, años y colores del timeline, estado y link de las ideas.
+# Los textos traducibles viven en content/es.yaml y content/en.yaml.
+# =============================================================================
+
+site:
+  # Nombre tal como aparece en el encabezado, el título, el <h1> y el ©.
+  name: "Elias Rubil"
+  # URL pública del sitio, sin barra final. Se usa para canonical, hreflang
+  # y Open Graph. Mientras tenga un [[TODO]], el build usa links relativos.
+  base_url: "https://eliasrubil.github.io"
+
+flags:
+  # Sección reservada para el visualizador de álgebra lineal (autovectores/SVD).
+  # Con false no se genera ni la sección ni su link en la navegación.
+  show_widget: false
+
+contact:
+  # El email se parte en dos para que la dirección completa no figure en el HTML.
+  email_user: "[[TODO: parte del email antes de la @]]"
+  email_domain: "[[TODO: dominio del email, p. ej. gmail.com]]"
+  linkedin: "[[TODO: URL completa de tu perfil de LinkedIn]]"
+  github: "[[TODO: URL completa de tu perfil de GitHub]]"
+
+# -----------------------------------------------------------------------------
+# Timeline
+# Cada hito necesita un `id` y sus textos en content/<idioma>.yaml, dentro de
+# timeline.items.<id>. El orden de esta lista es el orden en pantalla.
+#
+#   start        año (2024) o fecha ("2024-03" / "2024-03-15"). Sin `start`, el
+#                hito es "a futuro": va gris y siempre queda después de "hoy".
+#   end          año de fin, o `present` si sigue en curso (muestra "–hoy").
+#                Si se omite, se muestra solo el año de inicio.
+#   start_label  (opcional) texto a mostrar en lugar del año de inicio.
+#   stage        número de color: usa la variable --stage-<n> de style.css.
+# -----------------------------------------------------------------------------
+timeline:
+  # Cuando el próximo hito no tiene fecha no hay con qué interpolar, así que
+  # "hoy" se dibuja en esta fracción del último tramo (0 = nodo actual, 1 = nodo futuro).
+  open_fraction: 0.5
+  items:
+    - id: tecnico
+      start: 2016
+      end: 2022
+      stage: 1
+
+    - id: ingenieria
+      start: 2024
+      end: present
+      stage: 2
+
+    - id: posgrado
+      # `start: 2025` es un valor provisorio para poder ubicar el nodo.
+      # Cuando sepas el año real: corregí `start` y borrá la línea `start_label`.
+      start: 2025
+      start_label: "[[TODO: año de inicio]]"
+      end: present
+      stage: 3
+
+    - id: devops
+      start: 2026
+      stage: 4
+
+    - id: futuro
+      # Sin `start`: hito a futuro, sin año fijo.
+      stage: future
+
+# -----------------------------------------------------------------------------
+# Ideas
+# Cada idea necesita un `id` y sus textos en content/<idioma>.yaml, dentro de
+# ideas.items.<id>.
+#
+#   status   idea | dev | live   (idea / en desarrollo / funcionando)
+#   url      (opcional) link al proyecto; sin `url` la tarjeta no muestra link.
+# -----------------------------------------------------------------------------
+ideas:
+  - id: vuelos
+    status: "[[TODO: estado — idea, dev o live]]"
+    # url: "https://github.com/usuario/repo"
+
+  # Ejemplos: descomentá estas líneas y sus textos en content/es.yaml y content/en.yaml.
+  # - id: ejemplo-dos
+  #   status: idea
+  #
+  # - id: ejemplo-tres
+  #   status: live
+  #   url: "https://ejemplo.com"

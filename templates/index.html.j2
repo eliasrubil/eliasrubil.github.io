@@ -1,0 +1,271 @@
+{#-
+  Plantilla única del sitio. build.py la renderiza una vez por idioma:
+    t          textos del idioma (content/<idioma>.yaml)
+    site, flags, contact, timeline, ideas   datos compartidos (data/site.yaml)
+    root       ruta relativa a la raíz del sitio ("" en español, "../" en inglés)
+  El filtro `mark_todo` resalta los [[TODO]]; usarlo solo en texto visible,
+  nunca dentro de un atributo.
+-#}
+
+{#- ---------- Macros ---------- -#}
+
+{#- Link externo (pestaña nueva). Si la URL sigue siendo un [[TODO]], dibuja un botón inactivo. -#}
+{%- macro external_button(url, label) -%}
+  {%- if url is todo -%}
+    <span class="btn is-todo" title="{{ url }}">{{ label }}</span>
+  {%- else -%}
+    <a class="btn" href="{{ url }}" target="_blank" rel="noopener">{{ label }} <span class="visually-hidden">{{ t.a11y.new_tab }}</span></a>
+  {%- endif -%}
+{%- endmacro -%}
+
+{#- Email: el HTML no contiene la dirección; script.js la arma desde data-user y data-domain.
+    Sin JavaScript el link queda oculto y se muestra el texto alternativo del <noscript>. -#}
+{%- macro email_button() -%}
+  {%- if contact.email_user is todo or contact.email_domain is todo -%}
+    <span class="btn is-todo" title="{{ contact.email_user }} @ {{ contact.email_domain }}">{{ t.contact.email }}</span>
+  {%- else -%}
+    <a class="btn" data-user="{{ contact.email_user }}" data-domain="{{ contact.email_domain }}" hidden>{{ t.contact.email }}</a>
+    {{- '' }}<noscript><span class="btn btn--static">{{ t.contact.email_nojs }}</span></noscript>
+  {%- endif -%}
+{%- endmacro -%}
+
+{#- Botones de contacto: se usan en el inicio y en el footer. `indent` es solo prolijidad del HTML. -#}
+{%- macro contact_buttons(indent) -%}
+<li>{{ email_button() }}</li>
+{{ indent }}<li>{{ external_button(contact.linkedin, t.contact.linkedin) }}</li>
+{{ indent }}<li>{{ external_button(contact.github, t.contact.github) }}</li>
+{%- endmacro -%}
+
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.meta.title }}</title>
+  <meta name="description" content="{{ t.meta.description }}">
+
+  {# Versiones por idioma. Con base_url definido van absolutas; si no, relativas. #}
+  {% if page_url %}
+  <link rel="canonical" href="{{ page_url }}">
+  {% endif %}
+  {% for l in languages %}
+  <link rel="alternate" hreflang="{{ l.code }}" href="{{ l.url or l.href }}">
+  {% endfor %}
+  {% if default_url %}
+  <link rel="alternate" hreflang="x-default" href="{{ default_url }}">
+  {% endif %}
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ t.meta.title }}">
+  <meta property="og:description" content="{{ t.meta.description }}">
+  {% for l in languages %}
+  <meta property="og:locale{{ '' if l.current else ':alternate' }}" content="{{ l.og_locale }}">
+  {% endfor %}
+  {% if page_url %}
+  <meta property="og:url" content="{{ page_url }}">
+  {% endif %}
+  {% if photo_url %}
+  <meta property="og:image" content="{{ photo_url }}">
+  <meta property="og:image:alt" content="{{ t.hero.photo_alt }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
+  {# Única dependencia externa: la hoja de fuentes (se importa desde style.css). #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ root }}style.css?v={{ version['style.css'] }}">
+
+  {% if lang == default_lang %}
+  <script>
+    // Solo en la raíz (español): si la persona eligió inglés en una visita anterior
+    // y llega desde afuera del sitio, la llevamos a /en/. La página en inglés nunca
+    // redirige y los clics internos tampoco, así que no puede haber un bucle.
+    try {
+      var fromThisSite = document.referrer.indexOf(location.origin + "/") === 0;
+      if (!fromThisSite && localStorage.getItem("lang") === "en") {
+        location.replace("en/" + location.hash);
+      }
+    } catch (e) { /* localStorage no disponible: nos quedamos en español */ }
+  </script>
+  {% endif %}
+  <script src="{{ root }}script.js?v={{ version['script.js'] }}" defer></script>
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">{{ t.nav.skip }}</a>
+
+{# ====================== 1. Encabezado / navegación ====================== #}
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-name" href="#top">{{ site.name }}</a>
+
+    <nav class="site-nav" aria-label="{{ t.nav.sections_label }}">
+      <ul>
+        <li><a href="#about">{{ t.nav.about }}</a></li>
+        <li><a href="#timeline">{{ t.nav.timeline }}</a></li>
+        <li><a href="#ideas">{{ t.nav.ideas }}</a></li>
+        {% if flags.show_widget %}
+        <li><a href="#widget">{{ t.nav.widget }}</a></li>
+        {% endif %}
+        <li><a href="#interests">{{ t.nav.interests }}</a></li>
+        <li><a href="#contact">{{ t.nav.contact }}</a></li>
+      </ul>
+    </nav>
+
+    <nav class="lang-switch" aria-label="{{ t.nav.language_label }}">
+      <ul>
+        {% for l in languages %}
+        <li>
+          {% if l.current %}
+          <span class="lang-switch__item" lang="{{ l.code }}" aria-current="true" title="{{ l.name }}">{{ l.label }}</span>
+          {% else %}
+          <a class="lang-switch__item" href="{{ l.href }}" lang="{{ l.code }}" hreflang="{{ l.code }}" title="{{ l.name }}" data-lang-switch="{{ l.code }}">{{ l.label }}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  {# ============================== 2. Inicio ============================== #}
+  <section class="hero" id="about" aria-labelledby="about-title">
+    <div class="container hero__grid">
+      <div class="hero__photo">
+        {% if photo %}
+        <img src="{{ root }}{{ photo }}" alt="{{ t.hero.photo_alt }}" width="600" height="800">
+        {% else %}
+        {# Placeholder neutro: desaparece solo cuando existe static/assets/img/foto.jpg #}
+        <svg class="photo-placeholder" viewBox="0 0 300 400" role="img" aria-label="{{ t.hero.photo_placeholder }}">
+          <circle cx="150" cy="150" r="58"/>
+          <path d="M40 400c0-78 49-128 110-128s110 50 110 128z"/>
+        </svg>
+        {% endif %}
+      </div>
+
+      <div class="hero__text">
+        <h1 id="about-title">{{ site.name }}</h1>
+        <p class="hero__subtitle">{{ t.hero.subtitle | mark_todo }}</p>
+        {% for paragraph in t.hero.bio %}
+        <p class="hero__bio">{{ paragraph | mark_todo }}</p>
+        {% endfor %}
+
+        <ul class="btn-row">
+          <li><a class="btn btn--primary" href="{{ root }}{{ t.hero.cv_file }}" type="application/pdf" target="_blank" rel="noopener">{{ t.hero.cv_label }} <span class="visually-hidden">{{ t.a11y.new_tab }}</span></a></li>
+          {{ contact_buttons('          ') }}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {# ============================ 3. Trayectoria ============================ #}
+  <section class="section" id="timeline" aria-labelledby="timeline-title">
+    <div class="container">
+      <h2 class="section__title" id="timeline-title">{{ t.timeline.heading }}</h2>
+
+      {#
+        El timeline es una lista ordenada; la barra, los nodos y la marca de "hoy"
+        son decoración CSS. build.py deja calculado el estado con la fecha del build
+        (clases is-reached / has-today y la variable --fill) y script.js lo recalcula
+        con la fecha de quien visita, a partir de data-start.
+          --n      cantidad de hitos (para el ancho de las columnas)
+          --stage  color de la etapa del hito
+          --fill   fracción coloreada del tramo que sale de ese nodo (0 a 1)
+      #}
+      <ol class="timeline" data-open-fraction="{{ timeline.open_fraction }}" style="--n: {{ timeline['items'] | length }}; --today-label: '{{ t.timeline.today }}'">
+        {% for m in timeline['items'] %}
+        <li class="milestone{{ ' is-reached' if m.reached }}{{ ' has-today' if m.has_today }}"{% if m.start_iso %} data-start="{{ m.start_iso }}"{% endif %} style="--stage: var(--stage-{{ m.stage }}); --fill: {{ m.fill }}">
+          <div class="milestone__card">
+            <p class="milestone__period">{{ m.period | mark_todo }}</p>
+            <h3 class="milestone__title">{{ m.title | mark_todo }}</h3>
+            {% if m.place %}
+            <p class="milestone__place">{{ m.place | mark_todo }}</p>
+            {% endif %}
+            {% if m.desc %}
+            <p class="milestone__desc">{{ m.desc | mark_todo }}</p>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+
+      <div class="now">
+        <h3 class="now__title">{{ t.now.heading }}</h3>
+        <ul class="now__list">
+          {% for item in t.now['items'] %}
+          <li>{{ item | mark_todo }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {# =============================== 4. Ideas =============================== #}
+  <section class="section" id="ideas" aria-labelledby="ideas-title">
+    <div class="container">
+      <h2 class="section__title" id="ideas-title">{{ t.ideas.heading }}</h2>
+      <ul class="ideas">
+        {% for idea in ideas %}
+        <li class="idea">
+          <p class="status status--{{ idea.status }}">{{ idea.status_label }}</p>
+          <h3 class="idea__title">{{ idea.title | mark_todo }}</h3>
+          {% if idea.desc %}
+          <p class="idea__desc">{{ idea.desc | mark_todo }}</p>
+          {% endif %}
+          {% if idea.url %}
+          <p class="idea__link"><a href="{{ idea.url }}" target="_blank" rel="noopener">{{ t.ideas.link_label }}<span class="visually-hidden">: {{ idea.title }} {{ t.a11y.new_tab }}</span></a></p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  {# ================== 5. Widget interactivo (reservado) ================== #}
+  {# Se activa con flags.show_widget: true en data/site.yaml. #}
+  {% if flags.show_widget %}
+  <section class="section" id="widget" aria-labelledby="widget-title">
+    <div class="container">
+      <h2 class="section__title" id="widget-title">{{ t.widget.heading }}</h2>
+      <p class="prose">{{ t.widget.intro | mark_todo }}</p>
+      <!--
+        ESPACIO RESERVADO: acá irá más adelante un visualizador interactivo de
+        álgebra lineal (autovectores / SVD). Todavía no está implementado: el
+        contenedor queda vacío a propósito y el widget se montará en #widget-root.
+      -->
+      <div class="widget" id="widget-root"></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ========================== 6. Otros intereses ========================== #}
+  <section class="section" id="interests" aria-labelledby="interests-title">
+    <div class="container">
+      <h2 class="section__title" id="interests-title">{{ t.interests.heading }}</h2>
+      <div class="prose">
+        {% for paragraph in t.interests.body %}
+        <p>{{ paragraph | mark_todo }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+</main>
+
+{# ========================= 7. Contacto / footer ========================= #}
+<footer class="site-footer" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <h2 class="section__title" id="contact-title">{{ t.contact.heading }}</h2>
+    <ul class="btn-row">
+      {{ contact_buttons('      ') }}
+    </ul>
+    <p class="site-footer__legal">© <span data-current-year>{{ year }}</span> {{ site.name }}</p>
+  </div>
+</footer>
+
+</body>
+</html>

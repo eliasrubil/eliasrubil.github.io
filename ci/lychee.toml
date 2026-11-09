@@ -1,0 +1,31 @@
+# Configuración del chequeo de links (lychee), usado por el workflow de GitHub Actions.
+# Para probarlo en tu máquina (con lychee instalado): lychee --config ci/lychee.toml 'dist/**/*.html'
+
+# -----------------------------------------------------------------------------
+# EXCLUSIONES: una expresión regular por línea. Los links que coincidan con
+# alguna no se chequean. Agregá o borrá líneas según haga falta.
+# -----------------------------------------------------------------------------
+exclude = [
+  # Marcadores [[TODO]] todavía sin completar
+  'TODO',
+
+  # CVs: borrá esta línea cuando subas los dos PDFs a static/assets/cv/
+  'CV_Elias_Rubil_(ES|EN)\.pdf',
+
+  # El propio sitio publicado (canonical / hreflang): antes del primer deploy
+  # todavía no existe, y los links internos ya se chequean como archivos.
+  '^https://[a-z0-9-]+\.github\.io/(en/)?$',
+
+  # LinkedIn rechaza a los robots (responde 999 aunque el perfil exista)
+  '^https://([a-z]+\.)?linkedin\.com/',
+
+  # Preconexiones a Google Fonts: son hosts, no páginas
+  '^https://fonts\.(googleapis|gstatic)\.com/?$',
+]
+
+# -----------------------------------------------------------------------------
+# Comportamiento
+# -----------------------------------------------------------------------------
+max_retries = 2          # reintentos ante fallos de red
+timeout = 20             # segundos por link
+no_progress = true       # salida limpia en los logs de CI
