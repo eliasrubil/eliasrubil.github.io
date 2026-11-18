@@ -51,10 +51,8 @@ timeline:
       stage: 2
 
     - id: posgrado
-      # `start: 2025` es un valor provisorio para poder ubicar el nodo.
       # Cuando sepas el año real: corregí `start` y borrá la línea `start_label`.
-      start: 2025
-      start_label: "[[TODO: año de inicio]]"
+      start: 2026
       end: present
       stage: 3
 
