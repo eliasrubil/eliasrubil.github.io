@@ -25,56 +25,80 @@ contact:
 
 # -----------------------------------------------------------------------------
 # Timeline
-# Cada hito necesita un `id` y sus textos en content/<idioma>.yaml, dentro de
-# timeline.items.<id>. El orden de esta lista es el orden en pantalla.
+# Se dibuja en bloques, de arriba hacia abajo (orden cronológico). Cada bloque
+# es una fila con tres columnas: left, center, right. Los conectores entre
+# bloques se arman solos: cada módulo se une al módulo de su misma columna en el
+# bloque de arriba o, si esa columna está vacía, al de la columna central.
 #
+# Cada bloque necesita un `id` y su título en content/<idioma>.yaml, dentro de
+# timeline.blocks.<id>. Cada módulo necesita un `id` y sus textos en
+# timeline.items.<id>.
+#
+#   column       left | center | right   (una sola tarjeta por columna y bloque)
 #   start        año (2024) o fecha ("2024-03" / "2024-03-15"). Sin `start`, el
-#                hito es "a futuro": va gris y siempre queda después de "hoy".
+#                módulo es "a futuro". Mientras `start` no llegó, la tarjeta y su
+#                conector van grises y punteados; el cambio es automático.
 #   end          año de fin, o `present` si sigue en curso (muestra "–hoy").
 #                Si se omite, se muestra solo el año de inicio.
 #   start_label  (opcional) texto a mostrar en lugar del año de inicio.
+#   from         (opcional) id del módulo del bloque de arriba al que se une,
+#                si no querés la unión automática.
 #   stage        número de color: usa la variable --stage-<n> de style.css.
+#
+# En celulares los bloques se apilan en una sola columna; adentro de cada bloque
+# las tarjetas siguen el orden en que están escritas acá.
 # -----------------------------------------------------------------------------
 timeline:
-  # Cuando el próximo hito no tiene fecha no hay con qué interpolar, así que
-  # "hoy" se dibuja en esta fracción del último tramo (0 = nodo actual, 1 = nodo futuro).
-  open_fraction: 0.5
-  items:
-    - id: tecnico
-      start: 2016
-      end: 2022
-      stage: 1
+  blocks:
+    - id: escuela
+      items:
+        - id: tecnico
+          column: center
+          start: 2016
+          end: 2022
+          stage: 1
 
-    - id: ingenieria
-      start: 2024
-      end: present
-      stage: 2
+    - id: universidad
+      items:
+        - id: ingenieria
+          column: center
+          start: 2024
+          end: present
+          stage: 2
 
-    - id: posgrado
-      # Cuando sepas el año real: corregí `start` y borrá la línea `start_label`.
-      start: 2026
-      end: present
-      stage: 3
+        - id: posgrado
+          column: right
+          start: 2026
+          end: present
+          stage: 3
 
-    - id: devops
-      start: 2026
-      stage: 4
+        - id: ayudantia
+          column: left
+          start: "2027-01"
+          end: 2027
+          stage: 4
 
-    - id: futuro
-      # Sin `start`: hito a futuro, sin año fijo.
-      stage: future
+    - id: proximo
+      items:
+        - id: profesional
+          column: center
+          stage: future
+
+        - id: futuro
+          column: right
+          stage: future
 
 # -----------------------------------------------------------------------------
 # Ideas
 # Cada idea necesita un `id` y sus textos en content/<idioma>.yaml, dentro de
 # ideas.items.<id>.
 #
-#   status   idea | dev | live   (idea / en desarrollo / funcionando)
+#   status   idea | dev | live | paused   (idea / en desarrollo / funcionando / pausado)
 #   url      (opcional) link al proyecto; sin `url` la tarjeta no muestra link.
 # -----------------------------------------------------------------------------
 ideas:
   - id: vuelos
-    status: "[[TODO: estado — idea, dev o live]]"
+    status: paused
     # url: "https://github.com/usuario/repo"
 
   # Ejemplos: descomentá estas líneas y sus textos en content/es.yaml y content/en.yaml.

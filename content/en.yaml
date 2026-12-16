@@ -8,7 +8,7 @@ meta:
   lang_name: "English"
   og_locale: "en_US"
   title: "Elias Rubil"
-  description: "[[TODO: 1–2 sentence description for search engines and link previews]]"
+  description: "Elias Rubil, Industrial Engineering student at UNLP (Argentina), focused on applied mathematics and data science."
 
 nav:
   skip: "Skip to content"
@@ -25,10 +25,10 @@ a11y:
   new_tab: "(opens in a new tab)"
 
 hero:
-  subtitle: "[[TODO: subtitle line — what you study and where you are heading]]"
+  subtitle: "Advanced Industrial Engineering student · Applied mathematics and data science"
   # One paragraph per list item.
   bio:
-    - "[[TODO: short bio, 2 to 4 sentences]]"
+    - "I study Industrial Engineering at UNLP (Argentina) and take graduate courses in mathematics alongside it. I want to bring that foundation to data analysis, machine learning models and AI-driven process automation, from n8n workflows to agent harnesses."
   photo_alt: "Portrait of Elias Rubil"
   photo_placeholder: "Placeholder for the photo"
   cv_label: "Download CV"
@@ -38,33 +38,41 @@ timeline:
   heading: "Path"
   present: "present"
   future: "Future"
-  today: "Today"
+  # Block (row) titles, with the same ids as in data/site.yaml.
+  blocks:
+    escuela: "Technical school"
+    universidad: "University"
+    proximo: "Next steps"
+  # Text for each module. `period` (optional) replaces the computed years.
   items:
     tecnico:
       title: "Aeronautical Technician"
       place: 'E.E.S.T. N° 7 "IMPA" (technical high school)'
-      desc: "[[TODO: one line about the technical degree]]"
     ingenieria:
       title: "Industrial Engineering"
       place: "UNLP"
-      desc: "[[TODO: one line about the degree — current year, focus]]"
+      desc: "Currently in my 4th year, expecting to graduate in late 2028."
     posgrado:
       title: "Graduate courses in mathematics"
-      desc: "[[TODO: which courses and where]]"
-    devops:
-      title: "School of Engineering DevOps Club"
-      desc: "[[TODO: what you do in the club]]"
+      desc: "In 2026 I completed an introductory course in Functional Analysis, and I'm finishing one in Linear Algebra."
+    ayudantia:
+      title: "Teaching assistant, intensive Mathematics for Engineering course"
+      period: "Jan–Feb 2027"
+      place: "School of Engineering, UNLP"
+      desc: "I'll be a student teaching assistant in the intensive summer edition of the entry-level math course. It's my first teaching experience, and something I want to keep doing alongside my professional career."
+    profesional:
+      title: "First professional role"
+      desc: "Looking for my first job, to pursue alongside graduate studies."
+      # Later on: which roles you are interested in.
     futuro:
       title: "Exploring graduate programs"
-      desc: "[[TODO: optional — what kind of programs; delete this line for no description]]"
+      desc: "I'm considering two master's programs in Argentina: Mathematical Engineering at UBA and Artificial Intelligence at UdeSA."
 
 now:
   heading: "Right now"
   items:
-    - "[[TODO: what you are taking this term]]"
-    - "[[TODO: the project you are working on]]"
-    - "[[TODO: what you are studying on your own]]"
-    # - "[[TODO: optional fourth item]]"
+    - "I finished the 2026 academic year."
+    - "I'm preparing a seminar on an application of linear algebra, to present in the first quarter of 2027; I'm still settling on the topic."
 
 ideas:
   heading: "Ideas I'm working on"
@@ -73,10 +81,11 @@ ideas:
     idea: "Idea"
     dev: "In progress"
     live: "Up and running"
+    paused: "Paused"
   items:
     vuelos:
       title: "Cheap flight monitor"
-      desc: "[[TODO: what problem it solves and how it works, in 1–2 sentences]]"
+      desc: "A bot I built to find cheap flights for a trip with friends: it queried the Ignav API and sent automatic alerts. It's paused indefinitely."
 
     # Examples (uncomment together with the entries in data/site.yaml):
     # ejemplo-dos:
@@ -95,7 +104,8 @@ interests:
   heading: "Other interests"
   # One paragraph per list item.
   body:
-    - "[[TODO: paragraph about other interests]]"
+    - "In the medium term I want to start writing articles on a range of topics on my personal Substack."
+    - "I'm also taking tennis lessons, a sport I'm really excited to learn."
 
 contact:
   heading: "Contact"

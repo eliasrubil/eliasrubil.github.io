@@ -10,7 +10,7 @@ meta:
   lang_name: "Español"            # nombre accesible del idioma
   og_locale: "es_AR"
   title: "Elias Rubil"            # título de la pestaña; podés sumar una bajada: "Elias Rubil — ..."
-  description: "[[TODO: descripción de 1 o 2 oraciones para buscadores y para la vista previa al compartir el link]]"
+  description: "Elias Rubil, estudiante de Ingeniería Industrial en la UNLP, con foco en matemática aplicada y ciencia de datos."
 
 nav:
   skip: "Saltar al contenido"
@@ -27,10 +27,10 @@ a11y:
   new_tab: "(se abre en una pestaña nueva)"
 
 hero:
-  subtitle: "Estudiante Avanzado de Ingeniería Industrial - Perfil: Data Science y MLOps"
+  subtitle: "Estudiante avanzado de Ingeniería Industrial · Matemática aplicada y ciencia de datos"
   # Un párrafo por ítem de la lista.
   bio:
-    - "Actualmente sigo cursando la carrera de grado y busco sumar herramientas que orienten más mi perfil hacia el análisis de datos, el uso de modelos de Machine Learning y la automatización de procesos con IA agéntica"
+    - "Estudio Ingeniería Industrial en la UNLP y, en paralelo, hago cursos de posgrado en matemática. Quiero llevar esa base al análisis de datos, a los modelos de Machine Learning y a la automatización de procesos con IA, desde workflows en n8n hasta harnesses para agentes."
   photo_alt: "Retrato de Elias Rubil"
   photo_placeholder: "Espacio reservado para la foto"
   cv_label: "Descargar CV"
@@ -39,8 +39,13 @@ hero:
 timeline:
   heading: "Trayectoria"
   present: "hoy"                  # fin de un rango en curso: "2024–hoy"
-  future: "A futuro"              # etiqueta de los hitos sin año
-  today: "Hoy"                    # marca sobre la barra
+  future: "A futuro"              # etiqueta de los módulos sin fecha
+  # Títulos de los bloques (filas), con los mismos id que en data/site.yaml.
+  blocks:
+    escuela: "Escuela técnica"
+    universidad: "Universidad"
+    proximo: "Próximos pasos"
+  # Textos de cada módulo. `period` (opcional) reemplaza el año calculado.
   items:
     tecnico:
       title: "Técnico Aeronáutico"
@@ -48,36 +53,41 @@ timeline:
     ingenieria:
       title: "Ingeniería Industrial"
       place: "UNLP"
-      desc: "Cursando 4to año, proyectando el egreso a fines de 2028"
+      desc: "Cursando 4.º año, con el egreso proyectado para fines de 2028."
     posgrado:
       title: "Cursos de posgrado en matemática"
-      desc: "Este año finalicé un curso introductorio a Análisis Funcional y estoy completando uno de Algebra Lineal"
-    devops:
+      desc: "En 2026 terminé un curso introductorio de Análisis Funcional y estoy completando uno de Álgebra Lineal."
+    ayudantia:
       title: "Ayudantía en el curso intensivo de Matemática para Ingeniería"
-      desc: "Durante el verano de 2027 colaboraré como Ayudante Alumno en la modalidad intensiva de verano del curso de ingreso que dicta la facultad, me entusiasma como primer experiencia en la docencia, algo que busco llevar en paralelo a mi carrera profesional"
+      period: "Verano 2027"
+      place: "Facultad de Ingeniería, UNLP"
+      desc: "Voy a ser ayudante alumno en la modalidad intensiva de verano del curso de ingreso. Es mi primera experiencia en docencia, algo que quiero sostener en paralelo a mi carrera profesional."
+    profesional:
+      title: "Primera experiencia profesional"
+      desc: "En búsqueda de mi primer trabajo, para llevarlo en paralelo con el posgrado."
+      # Más adelante: qué roles te interesan.
     futuro:
       title: "Evaluando posibilidades de posgrado"
-      desc: "Estoy revisando dos opciones para realizar posgrados en el país: La maestría en Ing. Matemática de la UBA y la maestría en IA en UdeSA"
+      desc: "Estoy considerando dos maestrías en el país: Ingeniería Matemática en la UBA e Inteligencia Artificial en la UdeSA."
 
 now:
   heading: "Ahora mismo"
   items:
-    - "[[TODO: qué estás cursando hoy]]"
-    - "[[TODO: en qué proyecto estás trabajando]]"
-    - "[[TODO: qué estás estudiando por tu cuenta]]"
-    # - "[[TODO: cuarto ítem opcional]]"
+    - "Terminé el ciclo lectivo 2026."
+    - "Estoy preparando un seminario sobre una aplicación del Álgebra Lineal para presentar en el primer trimestre de 2027; todavía estoy definiendo el tema."
 
 ideas:
-  heading: "Ideas que estoy trabajando"
+  heading: "Ideas en las que estoy trabajando"
   link_label: "Ver proyecto"
   status:
     idea: "Idea"
     dev: "En desarrollo"
     live: "Funcionando"
+    paused: "Pausado"
   items:
     vuelos:
       title: "Monitor de vuelos baratos"
-      desc: "[[TODO: qué problema resuelve y cómo funciona, en 1 o 2 oraciones]]"
+      desc: "Un bot que armé para encontrar vuelos baratos para un viaje con amigos: consultaba la API de Ignav y mandaba alertas automáticas. Está pausado por tiempo indeterminado."
 
     # Ejemplos (descomentar junto con las entradas de data/site.yaml):
     # ejemplo-dos:
@@ -96,7 +106,8 @@ interests:
   heading: "Otros intereses"
   # Un párrafo por ítem de la lista.
   body:
-    - 'En el mediano plazo me gustaría empezar a escribir artículos sobre diversos temas a mi Substack personal. Una primera idea que ya estoy trabajando es la de "Quien es quien en la guerra fría de la AI: Tecnócratas de Silicon Valley vs. La Iglesia y el CCP"'
+    - "A mediano plazo quiero empezar a escribir artículos sobre temas diversos en mi Substack personal."
+    - "También estoy tomando clases de tenis, un deporte que me entusiasma mucho aprender."
 
 contact:
   heading: "Contacto"

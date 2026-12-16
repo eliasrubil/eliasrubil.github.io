@@ -87,11 +87,11 @@
   --stage-1: #b04a24;             /* secundaria técnica */
   --stage-2: #1f5fa8;             /* carrera de grado */
   --stage-3: #6a4aa5;             /* posgrado */
-  --stage-4: #a8326a;             /* actividades / comunidad */
+  --stage-4: #a8326a;             /* docencia / actividades */
   --stage-5: #1b7285;             /* libre, para una etapa nueva */
-  --stage-future: #677184;        /* hitos a futuro */
-  --timeline-track: #e1e5eb;      /* barra todavía no recorrida */
-  --timeline-today: #131a27;      /* marca de "hoy" */
+  --stage-future: #677184;        /* módulos a futuro */
+  --timeline-line: #8a93a3;       /* conectores ya recorridos */
+  --timeline-track: #c5ccd6;      /* conectores todavía no recorridos (punteados) */
 
   /* Estados de las ideas (texto / fondo) */
   --status-idea-text: #485265;
@@ -100,6 +100,8 @@
   --status-dev-bg: #fbece2;
   --status-live-text: #1a4d8f;
   --status-live-bg: #e4eefa;
+  --status-paused-text: #5a4a78;
+  --status-paused-bg: #eeeaf5;
 }
 
 
@@ -149,7 +151,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
   color: var(--color-heading);
   font-family: var(--font-heading);
@@ -532,90 +535,72 @@ body {
 
 /* ==========================================================================
    10. TRAYECTORIA (TIMELINE)
-   El HTML es un <ol> con una tarjeta por hito. Todo lo demás es decoración:
-     .milestone::before         tramo de barra que sale del nodo (color + gris)
-     .milestone::after          nodo
-     .milestone__card::before   conector entre el nodo y la tarjeta
-     .milestone__card::after    marca de "hoy" (solo en el tramo .has-today)
-   Variables que llegan desde el HTML (las escribe build.py / script.js):
-     --n      cantidad de hitos       --stage  color de la etapa
-     --fill   fracción recorrida del tramo (0 a 1)
-   Por defecto (móvil) es vertical; desde 48rem pasa a horizontal.
+   Un <ol> de bloques (filas, en orden cronológico) y, en cada bloque, un <ol>
+   de módulos (tarjetas) en tres columnas: .tl-col-1 / -2 / -3 = left / center
+   / right. Los conectores son <span> vacíos y decorativos dentro de .tl-links,
+   la franja que separa cada bloque del de arriba:
+     .tl-link--up     baja desde la tarjeta de arriba hasta la mitad de la franja
+     .tl-link--h      tramo horizontal entre dos columnas (.tl-span-2 / -3 = cuántas cubre)
+     .tl-link--down   baja desde la mitad de la franja hasta la tarjeta de abajo
+   .is-reached (lo pone build.py y lo recalcula script.js con la fecha de hoy)
+   marca las tarjetas y conectores cuya fecha ya llegó; el resto va punteado.
+   Variable que llega desde el HTML: --stage (color de la etapa del módulo).
+   Hasta 60rem todo va en una sola columna; desde ahí se arma la grilla.
    ========================================================================== */
 .timeline {
-  --node: 1rem;                   /* diámetro del nodo */
-  --line: 0.25rem;                /* grosor de la barra */
-  --stem: 1.5rem;                 /* separación entre la barra y las tarjetas */
-  --rail: 3.25rem;                /* (vertical) distancia de la barra al borde izquierdo */
-  --node-y: 1.6rem;               /* (vertical) altura del nodo dentro de cada hito */
+  --tl-gap: 1.25rem;              /* espacio entre columnas */
+  --tl-label: 8.5rem;             /* (grilla) ancho de la columna con los títulos de bloque */
+  --tl-links: 3rem;               /* (grilla) alto de la franja de conectores */
+  --tl-line: 2px;                 /* grosor de los conectores */
+  --tl-node: 0.875rem;            /* diámetro del nodo */
+  display: grid;
+  gap: 2.25rem;
   padding: 0;
   list-style: none;
 }
 
-.milestone {
-  /* La marca de "hoy" no se pega a los nodos aunque el tramo recién empiece o esté por terminar */
-  --today-pos: clamp(0.1, var(--fill, 0), 0.9);
-  position: relative;
-  padding: 0 0 1.5rem calc(var(--rail) + var(--node) / 2 + 1rem);
+.tl-block__title {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-.milestone:last-child {
-  padding-bottom: 0;
+.tl-block__items {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
 }
 
-/* Tramo de barra: color de la etapa hasta --fill, gris desde ahí */
-.milestone::before {
-  content: "";
-  position: absolute;
-  top: var(--node-y);
-  left: calc(var(--rail) - var(--line) / 2);
-  width: var(--line);
-  height: 100%;
-  background: linear-gradient(to bottom, var(--stage) calc(var(--fill, 0) * 100%), var(--timeline-track) 0);
-}
-
-.milestone:last-child::before {
+/* Los conectores solo tienen sentido en la grilla */
+.tl-links {
   display: none;
 }
 
-/* Nodo: anillo hueco y tenue mientras el hito es futuro... */
-.milestone::after {
-  content: "";
-  position: absolute;
-  top: var(--node-y);
-  left: var(--rail);
-  width: var(--node);
-  height: var(--node);
-  border: 0.1875rem solid var(--stage);
-  border-color: color-mix(in srgb, var(--stage) 45%, var(--color-bg));
-  border-radius: 50%;
-  background: var(--color-bg);
-  box-shadow: 0 0 0 0.25rem var(--color-bg);
-  transform: translate(-50%, -50%);
-}
-
-/* ...y círculo lleno cuando ya se alcanzó */
-.milestone.is-reached::after {
-  border-color: var(--stage);
-  background: var(--stage);
-}
-
-/* Tarjeta */
-.milestone__card {
-  padding: 0.875rem 1rem 1rem;
+/* Tarjeta: en una columna, el color de la etapa va en el borde izquierdo */
+.tl-item {
+  position: relative;
+  padding: 0.875rem 1rem 1rem 1.125rem;
   border: 1px solid var(--color-border);
+  border-left: 0.25rem solid var(--stage);
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
-.milestone:not(.is-reached) .milestone__card {
+/* Lo que todavía no empezó: punteado, gris y sin sombra */
+.tl-item:not(.is-reached) {
   border-style: dashed;
   border-color: var(--color-border-strong);
   box-shadow: none;
 }
 
-.milestone__period {
+.tl-item__period {
   color: var(--stage);
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -623,7 +608,7 @@ body {
   letter-spacing: 0.02em;
 }
 
-.milestone__title {
+.tl-item__title {
   margin-top: 0.25rem;
   font-family: var(--font-body);
   font-size: 1.02rem;
@@ -631,117 +616,136 @@ body {
   line-height: 1.3;
 }
 
-.milestone__place,
-.milestone__desc {
+.tl-item__place,
+.tl-item__desc {
   margin-top: 0.25rem;
   color: var(--color-text-muted);
   font-size: 0.9rem;
   line-height: 1.45;
 }
 
-/* Conector nodo–tarjeta */
-.milestone__card::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--node-y) - 1px);
-  left: var(--rail);
-  width: calc(var(--node) / 2 + 1rem);
-  height: 2px;
-  background: var(--timeline-track);
-}
-
-/* Marca de "hoy": etiqueta + rayita que toca la barra */
-.milestone.has-today .milestone__card::after {
-  content: var(--today-label, "");
-  position: absolute;
-  top: calc(var(--node-y) + var(--today-pos) * 100%);
-  right: calc(100% - var(--rail) - var(--line) / 2);
-  padding: 0.2rem 0.75rem 0.2rem 0.2rem;
-  background: linear-gradient(var(--timeline-today), var(--timeline-today)) right center / 0.5rem 2px no-repeat;
-  color: var(--timeline-today);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateY(-50%);
-}
-
-/* --- Horizontal: barra al medio, tarjetas alternadas arriba y abajo --- */
-@media (min-width: 48rem) {
+/* --- Grilla: títulos de bloque a la izquierda, módulos en tres columnas --- */
+@media (min-width: 60rem) {
   .timeline {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    /* Media columna de aire a cada lado: las tarjetas son más anchas que su
-       columna (pueden serlo porque las vecinas van del otro lado de la barra). */
-    padding-inline: calc(100% / (2 * (var(--n) + 1)));
+    gap: 0;
   }
 
-  /* Tres filas simétricas: tarjeta de arriba / barra / tarjeta de abajo */
-  .milestone,
-  .milestone:last-child {
+  .tl-block {
     display: grid;
-    grid-template-rows: 1fr var(--node) 1fr;
-    row-gap: var(--stem);
-    padding: 0;
+    grid-template-columns: var(--tl-label) minmax(0, 1fr);
+    column-gap: var(--tl-gap);
   }
 
-  .milestone__card {
+  .tl-block__title {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 1rem;
+    text-align: right;
+  }
+
+  .tl-links,
+  .tl-block__items {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--tl-gap);
+  }
+
+  .tl-links {
     grid-row: 1;
-    align-self: end;
-    justify-self: center;
-    width: min(200% - 1.5rem, 17rem);
+    grid-template-rows: var(--tl-links);
   }
 
-  .milestone:nth-child(even) .milestone__card {
-    grid-row: 3;
+  .tl-block__items {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  /* Columna de cada tarjeta y de cada conector; todos en la misma fila */
+  .tl-col-1 { grid-column-start: 1; }
+  .tl-col-2 { grid-column-start: 2; }
+  .tl-col-3 { grid-column-start: 3; }
+
+  .tl-item,
+  .tl-link {
+    grid-row: 1;
+  }
+
+  /* En la grilla el color va en el nodo, no en el borde */
+  .tl-item,
+  .tl-item:not(.is-reached) {
+    border-left-width: 1px;
+    border-left-color: var(--color-border);
+  }
+
+  .tl-item:not(.is-reached) {
+    border-left-color: var(--color-border-strong);
+  }
+
+  /* Nodo sobre el borde superior: hueco y tenue hasta que se alcanza... */
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--tl-node);
+    height: var(--tl-node);
+    border: 0.1875rem solid color-mix(in srgb, var(--stage) 45%, var(--color-bg));
+    border-radius: 50%;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 0.25rem var(--color-bg);
+    transform: translate(-50%, -50%);
+  }
+
+  /* ...y lleno desde entonces */
+  .tl-item.is-reached::before {
+    border-color: var(--stage);
+    background: var(--stage);
+  }
+
+  /* Conectores: líneas hechas con un borde (sólido si se alcanzó, punteado si no) */
+  .tl-link {
+    border: 0 dashed var(--timeline-track);
+  }
+
+  .tl-link.is-reached {
+    border-style: solid;
+    border-color: var(--timeline-line);
+  }
+
+  .tl-link--up,
+  .tl-link--down {
+    justify-self: center;
+    width: 0;
+    height: calc(var(--tl-links) / 2 + var(--tl-line) / 2);
+    border-left-width: var(--tl-line);
+  }
+
+  .tl-link--up {
     align-self: start;
   }
 
-  .milestone::before {
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: var(--line);
-    background: linear-gradient(to right, var(--stage) calc(var(--fill, 0) * 100%), var(--timeline-track) 0);
-    transform: translateY(-50%);
+  .tl-link--down {
+    align-self: end;
   }
 
-  .milestone::after {
-    top: 50%;
-    left: 50%;
+  /* El tramo horizontal va de centro a centro de columna: se le descuenta
+     media columna de cada lado (--span = cantidad de columnas que cubre). */
+  .tl-link--h {
+    align-self: center;
+    height: 0;
+    margin-inline: calc((100% - (var(--span) - 1) * var(--tl-gap)) / (2 * var(--span)));
+    border-top-width: var(--tl-line);
   }
 
-  /* Conector vertical: sube hacia la tarjeta (impares) o baja (pares) */
-  .milestone__card::before {
-    top: calc(50% - var(--node) / 2 - var(--stem));
-    left: calc(50% - 1px);
-    width: 2px;
-    height: calc(var(--node) / 2 + var(--stem));
+  .tl-span-2 {
+    --span: 2;
+    grid-column-end: span 2;
   }
 
-  .milestone:nth-child(even) .milestone__card::before {
-    top: 50%;
-  }
-
-  /* "Hoy" va del lado opuesto a la tarjeta del hito: abajo en impares, arriba en pares */
-  .milestone.has-today .milestone__card::after {
-    top: 50%;
-    right: auto;
-    left: calc(50% + var(--today-pos) * 100%);
-    padding: 0.75rem 0.25rem 0.125rem;
-    background-position: center top;
-    background-size: 2px 0.625rem;
-    transform: translate(-50%, calc(var(--line) / -2));
-  }
-
-  .milestone.has-today:nth-child(even) .milestone__card::after {
-    padding: 0.125rem 0.25rem 0.75rem;
-    background-position: center bottom;
-    transform: translate(-50%, calc(-100% + var(--line) / 2));
+  .tl-span-3 {
+    --span: 3;
+    grid-column-end: span 3;
   }
 }
 
@@ -855,6 +859,11 @@ body {
 .status--live {
   --status-text: var(--status-live-text);
   --status-bg: var(--status-live-bg);
+}
+
+.status--paused {
+  --status-text: var(--status-paused-text);
+  --status-bg: var(--status-paused-bg);
 }
 
 .status--todo {
