@@ -27,10 +27,10 @@ a11y:
   new_tab: "(se abre en una pestaña nueva)"
 
 hero:
-  subtitle: "[[TODO: línea de subtítulo — qué estudiás y hacia dónde vas]]"
+  subtitle: "Estudiante Avanzado de Ingeniería Industrial - Perfil: Data Science y MLOps"
   # Un párrafo por ítem de la lista.
   bio:
-    - "[[TODO: bio corta, de 2 a 4 oraciones]]"
+    - "Actualmente sigo cursando la carrera de grado y busco sumar herramientas que orienten más mi perfil hacia el análisis de datos, el uso de modelos de Machine Learning y la automatización de procesos con IA agéntica"
   photo_alt: "Retrato de Elias Rubil"
   photo_placeholder: "Espacio reservado para la foto"
   cv_label: "Descargar CV"
@@ -45,20 +45,20 @@ timeline:
     tecnico:
       title: "Técnico Aeronáutico"
       place: 'E.E.S.T. N° 7 "IMPA"'
-      desc: "[[TODO: una línea sobre la tecnicatura]]"
+      
     ingenieria:
       title: "Ingeniería Industrial"
       place: "UNLP"
-      desc: "[[TODO: una línea sobre la carrera — año que cursás, orientación]]"
+      desc: "Cursando 4to año, proyectando el egreso a fines de 2028"
     posgrado:
       title: "Cursos de posgrado en matemática"
-      desc: "[[TODO: qué cursos y en qué institución]]"
+      desc: "Este año finalicé un curso introductorio a Análisis Funcional y estoy completando uno de Algebra Lineal"
     devops:
-      title: "Club DevOps de la facultad"
-      desc: "[[TODO: qué hacés en el club]]"
+      title: "Ayudantía en el curso intensivo de Matemática para Ingeniería"
+      desc: "Durante el verano de 2027 colaboraré como Ayudante Alumno en la modalidad intensiva de verano del curso de ingreso que dicta la facultad, me entusiasma como primer experiencia en la docencia, algo que busco llevar en paralelo a mi carrera profesional"
     futuro:
       title: "Evaluando posibilidades de posgrado"
-      desc: "[[TODO: opcional — qué tipo de programas mirás; borrá esta línea si no querés descripción]]"
+      desc: "Estoy revisando dos opciones para realizar posgrados en el país: La maestría en Ing. Matemática de la UBA y la maestría en IA en UdeSA"
 
 now:
   heading: "Ahora mismo"
@@ -97,7 +97,7 @@ interests:
   heading: "Otros intereses"
   # Un párrafo por ítem de la lista.
   body:
-    - "[[TODO: párrafo sobre otros intereses]]"
+    - "En el mediano plazo me gustaría empezar a escribir artículos sobre diversos temas a mi Substack personal. Una primera idea que ya estoy trabajando es la de "Quien es quien en la guerra fría de la AI: Tecnócratas de Silicon Valley vs. La Iglesia y el CCP""
 
 contact:
   heading: "Contacto"
