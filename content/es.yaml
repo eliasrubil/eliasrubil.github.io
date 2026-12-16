@@ -45,7 +45,6 @@ timeline:
     tecnico:
       title: "Técnico Aeronáutico"
       place: 'E.E.S.T. N° 7 "IMPA"'
-      
     ingenieria:
       title: "Ingeniería Industrial"
       place: "UNLP"
@@ -97,7 +96,7 @@ interests:
   heading: "Otros intereses"
   # Un párrafo por ítem de la lista.
   body:
-    - "En el mediano plazo me gustaría empezar a escribir artículos sobre diversos temas a mi Substack personal. Una primera idea que ya estoy trabajando es la de "Quien es quien en la guerra fría de la AI: Tecnócratas de Silicon Valley vs. La Iglesia y el CCP""
+    - 'En el mediano plazo me gustaría empezar a escribir artículos sobre diversos temas a mi Substack personal. Una primera idea que ya estoy trabajando es la de "Quien es quien en la guerra fría de la AI: Tecnócratas de Silicon Valley vs. La Iglesia y el CCP"'
 
 contact:
   heading: "Contacto"
