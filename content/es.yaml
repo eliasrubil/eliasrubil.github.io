@@ -30,7 +30,7 @@ hero:
   subtitle: "Estudiante avanzado de Ingeniería Industrial · Matemática aplicada y ciencia de datos"
   # Un párrafo por ítem de la lista.
   bio:
-    - "Estudio Ingeniería Industrial en la UNLP y, en paralelo, hago cursos de posgrado en matemática. Quiero llevar esa base al análisis de datos, a los modelos de Machine Learning y a la automatización de procesos con IA, desde workflows en n8n hasta harnesses para agentes."
+    - "Estudio Ingeniería Industrial en la UNLP y quiero llevar esa base al análisis de datos, a los modelos de Machine Learning y a la automatización de procesos con IA, desde workflows en n8n hasta harnesses para agentes."
   photo_alt: "Retrato de Elias Rubil"
   photo_placeholder: "Espacio reservado para la foto"
   cv_label: "Descargar CV"
