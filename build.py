@@ -24,7 +24,7 @@ import hashlib
 import re
 import shutil
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -117,146 +117,101 @@ def file_hash(path: Path) -> str:
 # Timeline
 # --------------------------------------------------------------------------- #
 
-COLUMNS = {"left": 1, "center": 2, "right": 3}
+def parse_end(value, where: str) -> date:
+    """Fin incluido de una actividad: 2028 → 1/1/2029, "2028-12" → 1/1/2029, "2028-12-15" → 16/12/2028."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return date(value + 1, 1, 1)
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{1,2}", value.strip()):
+        first = parse_date(value, where)
+        return date(first.year + (first.month == 12), first.month % 12 + 1, 1)
+    return parse_date(value, where) + timedelta(days=1)
 
 
-def is_reached(start: date | None, today: date) -> bool:
-    """Un módulo (o un conector) está "alcanzado" si su fecha ya llegó.
+def axis_fraction(day: date, axis_start: date, axis_end: date) -> float:
+    """Posición de una fecha en el eje: 0 = arriba (inicio), 1 = abajo (fin)."""
+    total = (axis_end - axis_start).days
+    return round(min(max((day - axis_start).days / total, 0.0), 1.0), 4)
 
-    Es la misma regla que aplica static/script.js al cargar la página (ahí con
-    la fecha del visitante). Acá se usa la fecha del build para que la figura
-    también sea correcta sin JavaScript.
+
+def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
+    """Datos del Gantt vertical: eje, leyenda y una columna por actividad.
+
+    Las posiciones van como fracciones del alto del eje (0 a 1):
+      s, e   inicio y fin de la barra
+      t      "hoy" (lo que queda antes va sólido; lo que queda después, rayado)
+    script.js recalcula `t` con la fecha de quien visita.
     """
-    return start is not None and start <= today
-
-
-def build_links(parents: list[dict], children: list[dict], where: str, today: date) -> list[dict]:
-    """Conectores entre un bloque y el de arriba.
-
-    Cada hijo se une a `from` si lo tiene; si no, al módulo de su misma columna
-    en el bloque de arriba y, si esa columna está vacía, al de la columna
-    central (o al primero que haya). Por cada unión se dibujan, dentro de la
-    franja que separa los bloques:
-      up    tramo vertical que baja desde el padre hasta la mitad de la franja
-      h     tramo horizontal entre la columna del padre y la del hijo
-      down  tramo vertical que baja hasta el hijo
-    Cada tramo lleva la fecha a partir de la cual se dibuja "alcanzado".
-    """
-    by_id = {p["id"]: p for p in parents}
-    by_col = {p["col"]: p for p in parents}
-    groups: dict[str, list[dict]] = {}
-    for child in children:
-        source = child.pop("from")
-        if source is not None:
-            if source not in by_id:
-                raise BuildError(f"{where} ({child['id']}): `from: {source}` no es un módulo del bloque de arriba")
-            parent = by_id[source]
-        else:
-            parent = by_col.get(child["col"]) or by_col.get(COLUMNS["center"]) or parents[0]
-        groups.setdefault(parent["id"], []).append(child)
-
-    links = []
-    for pid, kids in groups.items():
-        parent = by_id[pid]
-        dated = [k["start"] for k in kids if k["start"] is not None]
-        links.append({"kind": "up", "col": parent["col"], "span": None, "start": min(dated) if dated else None})
-        for kid in kids:
-            if kid["col"] != parent["col"]:
-                low, high = sorted((parent["col"], kid["col"]))
-                links.append({"kind": "h", "col": low, "span": high - low + 1, "start": kid["start"]})
-            links.append({"kind": "down", "col": kid["col"], "span": None, "start": kid["start"]})
-
-    for link in links:
-        link["reached"] = is_reached(link["start"], today)
-        link["start_iso"] = link.pop("start").isoformat() if link["start"] else None
-    # Primero los tramos futuros: así los alcanzados quedan dibujados encima.
-    links.sort(key=lambda link: link["reached"])
-    return links
-
-
-def period_label(raw: dict, start: date | None, labels: dict, where: str) -> str:
-    """Texto del período: "2016–2022", "2024–hoy", "2026" o "A futuro"."""
-    if start is None:
-        return labels["future"]
-    first = str(raw.get("start_label") or start.year)
-    end = raw.get("end")
-    if end in (None, ""):
-        return first
-    last = labels["present"] if end == "present" else str(parse_date(end, where).year)
-    return first if last == first else f"{first}–{last}"
-
-
-def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> list[dict]:
+    config = shared["timeline"]
     labels = texts["timeline"]
     item_texts = labels["items"]
-    block_titles = labels["blocks"]
-    raw_blocks = shared["timeline"].get("blocks") or []
-    if not raw_blocks:
-        raise BuildError("data/site.yaml: timeline.blocks está vacío")
+    kind_labels = labels["kinds"]
 
-    blocks, seen = [], set()
-    previous: list[dict] = []
-    for b_pos, raw_block in enumerate(raw_blocks, start=1):
-        bid = raw_block.get("id")
-        b_where = f"data/site.yaml: timeline.blocks[{b_pos}] ({bid})"
-        if not bid:
-            raise BuildError(f"{b_where}: falta `id`")
-        if bid not in block_titles:
-            raise BuildError(f"content/{lang}.yaml: falta el título de timeline.blocks.{bid}")
-        if not raw_block.get("items"):
-            raise BuildError(f"{b_where}: el bloque no tiene módulos (`items`)")
+    axis = config["axis"]
+    first_year, last_year = int(axis["from"]), int(axis["to"])
+    if last_year < first_year:
+        raise BuildError("data/site.yaml: timeline.axis.to tiene que ser mayor o igual que timeline.axis.from")
+    axis_start, axis_end = date(first_year, 1, 1), date(last_year + 1, 1, 1)
+    years = list(range(first_year, last_year + 1))
 
-        modules, used_cols = [], set()
-        for i_pos, raw in enumerate(raw_block["items"], start=1):
-            mid = raw.get("id")
-            where = f"{b_where}.items[{i_pos}] ({mid})"
-            if not mid:
-                raise BuildError(f"{where}: falta `id`")
-            if mid in seen:
-                raise BuildError(f"{where}: el id `{mid}` está repetido")
-            if mid not in item_texts:
-                raise BuildError(f"content/{lang}.yaml: faltan los textos de timeline.items.{mid}")
-            col = COLUMNS.get(raw.get("column"))
-            if col is None:
-                raise BuildError(f"{where}: `column` tiene que ser left, center o right (es {raw.get('column')!r})")
-            if col in used_cols:
-                raise BuildError(f"{where}: ya hay otro módulo en la columna {raw['column']} de este bloque")
-            seen.add(mid)
-            used_cols.add(col)
-            start = parse_date(raw["start"], where) if raw.get("start") is not None else None
-            text = item_texts[mid]
-            modules.append({
-                "id": mid,
-                "col": col,
-                "from": raw.get("from"),
-                "start": start,
-                "start_iso": start.isoformat() if start else None,
-                "reached": is_reached(start, today),
-                "stage": raw.get("stage", "future" if start is None else 1),
-                "period": text.get("period") or period_label(raw, start, labels, where),
-                "title": text["title"],
-                "place": text.get("place"),
-                "desc": text.get("desc"),
-            })
+    kinds = config["kinds"]
+    for kind in kinds:
+        if kind not in kind_labels:
+            raise BuildError(f"content/{lang}.yaml: falta el nombre de timeline.kinds.{kind}")
 
-        if previous:
-            links = build_links(previous, [dict(m) for m in modules], b_where, today)
+    items, seen = [], set()
+    for position, raw in enumerate(config["items"], start=1):
+        iid = raw.get("id")
+        where = f"data/site.yaml: timeline.items[{position}] ({iid})"
+        if not iid:
+            raise BuildError(f"{where}: falta `id`")
+        if iid in seen:
+            raise BuildError(f"{where}: el id `{iid}` está repetido")
+        if iid not in item_texts:
+            raise BuildError(f"content/{lang}.yaml: faltan los textos de timeline.items.{iid}")
+        kind = raw.get("kind")
+        if kind not in kinds:
+            raise BuildError(f"{where}: `kind` tiene que ser uno de {', '.join(kinds)} (es {kind!r})")
+        if raw.get("start") is None or raw.get("end") is None:
+            raise BuildError(f"{where}: faltan `start` o `end` (para una actividad sin fin, usá `end: open`)")
+        seen.add(iid)
+
+        start = parse_date(raw["start"], where)
+        is_open = raw["end"] == "open"
+        end = axis_end if is_open else parse_end(raw["end"], where)
+        if end <= start:
+            raise BuildError(f"{where}: `end` tiene que ser posterior a `start`")
+        if start < axis_start or end > axis_end:
+            warn(f"{where}: queda fuera del eje {first_year}–{last_year}; se recorta (ajustá timeline.axis)")
+
+        text = item_texts[iid]
+        if is_open:
+            period = f"{labels['since']} {start.year}"
         else:
-            if any(m["from"] for m in modules):
-                raise BuildError(f"{b_where}: el primer bloque no puede usar `from`")
-            links = []
-        for module in modules:
-            module.pop("from")
-        blocks.append({"id": bid, "title": block_titles[bid], "items": modules, "links": links})
-        previous = modules
+            last = (end - timedelta(days=1)).year
+            period = str(start.year) if last == start.year else f"{start.year}–{last}"
+        items.append({
+            "id": iid,
+            "stage": kinds[kind],
+            "s": axis_fraction(start, axis_start, axis_end),
+            "e": axis_fraction(end, axis_start, axis_end),
+            "open": is_open,
+            "period": text.get("period") or period,
+            "title": text["title"],
+            "detail": text.get("detail"),
+        })
 
     unused = set(item_texts) - seen
     if unused:
-        warn(f"content/{lang}.yaml: timeline.items tiene textos sin módulo en data/site.yaml: {', '.join(sorted(unused))}")
-    unused_blocks = set(block_titles) - {b["id"] for b in blocks}
-    if unused_blocks:
-        warn(f"content/{lang}.yaml: timeline.blocks tiene títulos sin bloque en data/site.yaml: {', '.join(sorted(unused_blocks))}")
-    return blocks
+        warn(f"content/{lang}.yaml: timeline.items tiene textos sin actividad en data/site.yaml: {', '.join(sorted(unused))}")
+
+    return {
+        "axis_start": axis_start.isoformat(),
+        "axis_end": axis_end.isoformat(),
+        "years": [{"year": y, "y": axis_fraction(date(y, 1, 1), axis_start, axis_end)} for y in years],
+        "today": axis_fraction(today, axis_start, axis_end),
+        "legend": [{"stage": stage, "label": kind_labels[kind]} for kind, stage in kinds.items()],
+        "items": items,
+    }
 
 
 # --------------------------------------------------------------------------- #

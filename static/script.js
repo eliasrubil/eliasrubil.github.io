@@ -2,7 +2,7 @@
  * JavaScript del sitio. Sin librerías. Cuatro tareas chicas e independientes:
  *   1. Armar el link de email (la dirección no está escrita en el HTML).
  *   2. Switch de idioma: recordar la elección y conservar la sección actual.
- *   3. Timeline: recalcular qué ya se alcanzó con la fecha de quien visita.
+ *   3. Timeline: ubicar "hoy" con la fecha de quien visita.
  *   4. Año del © al día.
  * La página funciona sin este archivo: el timeline queda con el estado
  * calculado en el build y el email muestra un texto alternativo.
@@ -46,13 +46,16 @@
   });
 
   /* 3. Timeline ----------------------------------------------------------
-     Misma regla que is_reached() en build.py, con la fecha actual: una
-     tarjeta o un conector está "alcanzado" si su data-start ya pasó. Lo que
-     no tiene data-start (a futuro) nunca se alcanza. */
-  var now = Date.now();
-  document.querySelectorAll('.timeline [data-start]').forEach(function (el) {
-    el.classList.toggle('is-reached', Date.parse(el.dataset.start) <= now);
-  });
+     Mismo cálculo que axis_fraction() en build.py, con la fecha actual: la
+     posición de "hoy" en el eje (0 = arriba, 1 = abajo). El CSS usa --t para
+     la línea punteada y para cortar cada barra entre sólido y rayado. */
+  var gantt = document.querySelector('.gantt[data-axis-start][data-axis-end]');
+  if (gantt) {
+    var axisStart = Date.parse(gantt.dataset.axisStart);
+    var axisEnd = Date.parse(gantt.dataset.axisEnd);
+    var t = (Date.now() - axisStart) / (axisEnd - axisStart);
+    gantt.style.setProperty('--t', Math.min(Math.max(t, 0), 1).toFixed(4));
+  }
 
   /* 4. Año del © --------------------------------------------------------- */
   document.querySelectorAll('[data-current-year]').forEach(function (el) {

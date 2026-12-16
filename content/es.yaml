@@ -38,37 +38,35 @@ hero:
 
 timeline:
   heading: "Trayectoria"
-  present: "hoy"                  # fin de un rango en curso: "2024–hoy"
-  future: "A futuro"              # etiqueta de los módulos sin fecha
-  # Títulos de los bloques (filas), con los mismos id que en data/site.yaml.
-  blocks:
-    escuela: "Escuela técnica"
-    universidad: "Universidad"
-    proximo: "Próximos pasos"
-  # Textos de cada módulo. `period` (opcional) reemplaza el año calculado.
+  today: "hoy"                    # etiqueta de la línea punteada
+  since: "desde"                  # período de lo que no tiene fin: "desde 2029"
+  legend: "Referencias:"
+  projection: "proyección"        # leyenda de las barras rayadas
+  # Nombres de los tipos de actividad (colores de la leyenda), mismos id que en data/site.yaml.
+  kinds:
+    grado: "carrera de grado"
+    posgrado: "posgrado"
+    docencia: "docencia"
+    profesional: "profesional"
+  # Una entrada por actividad: `title` va en negrita, `detail` en gris.
+  # `period` (opcional) reemplaza el período calculado ("2024–2028").
   items:
-    tecnico:
-      title: "Técnico Aeronáutico"
-      place: 'E.E.S.T. N° 7 "IMPA"'
     ingenieria:
       title: "Ingeniería Industrial"
-      place: "UNLP"
-      desc: "Cursando 4.º año, con el egreso proyectado para fines de 2028."
+      detail: "UNLP · egreso proyectado a fines de 2028"
     posgrado:
-      title: "Cursos de posgrado en matemática"
-      desc: "En 2026 terminé un curso introductorio de Análisis Funcional y estoy completando uno de Álgebra Lineal."
+      title: "Cursos de posgrado"
+      detail: "Análisis Funcional y Álgebra Lineal"
     ayudantia:
-      title: "Ayudantía en el curso intensivo de Matemática para Ingeniería"
+      title: "Ayudantía"
+      detail: "Matemática para Ingeniería, curso intensivo"
       period: "Verano 2027"
-      place: "Facultad de Ingeniería, UNLP"
-      desc: "Voy a ser ayudante alumno en la modalidad intensiva de verano del curso de ingreso. Es mi primera experiencia en docencia, algo que quiero sostener en paralelo a mi carrera profesional."
     profesional:
       title: "Primera experiencia profesional"
-      desc: "En búsqueda de mi primer trabajo, para llevarlo en paralelo con el posgrado."
-      # Más adelante: qué roles te interesan.
-    futuro:
-      title: "Evaluando posibilidades de posgrado"
-      desc: "Estoy considerando dos maestrías en el país: Ingeniería Matemática en la UBA e Inteligencia Artificial en la UdeSA."
+      detail: "en búsqueda"
+    maestria:
+      title: "Maestría"
+      detail: "Ing. Matemática (UBA) o IA (UdeSA)"
 
 now:
   heading: "Ahora mismo"
