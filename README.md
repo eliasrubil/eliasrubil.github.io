@@ -108,47 +108,53 @@ En `data/site.yaml` el email se carga partido en dos (`contact.email_user` y
 `script.js` la arma en el navegador. Sin JavaScript se muestra el texto de
 `contact.email_nojs`.
 
-### Timeline (Gantt vertical)
+### Timeline (bloques y módulos)
 
-La trayectoria es un Gantt en el que el tiempo corre hacia abajo: cada actividad
-es una columna con su barra. Una línea punteada marca **hoy**: lo anterior va
-sólido y lo posterior, rayado (proyección). Ese corte no está escrito en ningún
-lado: `build.py` lo calcula con la fecha del build y `script.js` lo recalcula con
-la fecha de quien visita, así que las barras se van "llenando" solas.
+El timeline se arma en **bloques** apilados de arriba hacia abajo, en orden
+cronológico (hoy: Escuela técnica → Universidad → Próximos pasos). Cada bloque es
+una fila con tres columnas (`left`, `center`, `right`) y cada tarjeta es un
+**módulo**. Los conectores entre bloques se dibujan solos.
 
-Una actividad tiene dos partes unidas por un `id`:
+Un módulo tiene dos partes unidas por un `id`:
 
-1. **Datos** en `data/site.yaml`, lista `timeline.items` (el orden es el de las
-   columnas, de izquierda a derecha):
+1. **Datos** en `data/site.yaml`, dentro de `timeline.blocks[].items`:
 
    ```yaml
    - id: maestria
-     kind: posgrado       # tipo: color y entrada de la leyenda (ver timeline.kinds)
-     start: "2029-03"     # año, o fecha "2029-03" / "2029-03-15"
-     end: open            # fecha de fin incluida ("2030-12"), u `open` si no tiene fin
+     column: right        # left | center | right
+     start: 2029          # año, o fecha "2029-03" / "2029-03-15"; sin start = "a futuro"
+     end: present         # opcional: año de fin, o `present` → "2029–hoy"
+     stage: 3             # color: usa --stage-3 de style.css
    ```
 
 2. **Textos** en los dos YAML de `content/`, dentro de `timeline.items`:
 
    ```yaml
    maestria:
-     title: "Maestría"                          # en negrita
-     detail: "Ing. Matemática (UBA) o IA (UdeSA)"  # opcional, en gris
-     period: "Desde 2029"                       # opcional: reemplaza el período calculado
+     title: "Maestría en Ingeniería Matemática"
+     period: "Desde 2029"              # opcional: reemplaza el año calculado
+     place: "UBA"                      # opcional
+     desc: "Una línea de descripción." # opcional
    ```
 
-Detalles:
+Para agregar un **bloque** nuevo, sumá un elemento a `timeline.blocks` en
+`data/site.yaml` (con su `id` y sus `items`) y su título en `timeline.blocks` de
+cada YAML de `content/`. No hay que tocar HTML ni CSS. Detalles:
 
-- **Eje.** `timeline.axis` define los años que se muestran (`from` y `to`). Si una
-  actividad queda afuera, el build avisa y la recorta.
-- **Tipos y leyenda.** `timeline.kinds` asocia cada tipo con un color
-  (`--stage-<n>` de `style.css`); sus nombres visibles están en `timeline.kinds` de
-  cada YAML de `content/`. La leyenda se arma sola con esos tipos, más
-  "proyección".
-- **`end: open`** dibuja la proyección desvaneciéndose hasta el final del eje.
-- **En celulares** las columnas se angostan, los rótulos se giran y el `detail` se
-  oculta (sigue disponible para lectores de pantalla). Con más de 5 o 6
-  actividades conviene revisar cómo queda en un teléfono.
+- **Conectores.** Cada módulo se une al módulo de su misma columna en el bloque de
+  arriba; si esa columna está vacía, se une al de la columna central. Para elegir
+  otro, agregá `from: <id>` con el id de un módulo del bloque de arriba.
+- **Una tarjeta por columna** en cada bloque; el build avisa si repetís columna.
+- **Lo que todavía no empezó** (sin `start`, o con `start` en el futuro) se dibuja
+  gris y punteado, con el nodo hueco. Cuando llega la fecha, la tarjeta y su
+  conector pasan a sólidos solos: `build.py` lo calcula con la fecha del build y
+  `script.js` lo recalcula con la fecha de quien visita.
+- **En celulares y tablets** (hasta 60rem) los bloques se apilan en una sola
+  columna, sin conectores, y las tarjetas siguen el orden en que están escritas en
+  `data/site.yaml`; por eso conviene escribirlas en orden cronológico.
+- `start_label` (en `data/site.yaml`) reemplaza el año de inicio por un texto igual
+  en los dos idiomas; `period` (en `content/`) reemplaza el período entero y se
+  traduce (así está la ayudantía: "Verano 2027" / "Jan–Feb 2027").
 
 ### Ideas
 
@@ -181,11 +187,11 @@ Todos los colores del sitio están en **un solo bloque** `:root`, la sección
 `var(--...)`, así que cambiar un valor ahí lo cambia en todos lados.
 
 - `--color-*`: fondos, texto, bordes, acento, foco.
-- `--stage-1` … `--stage-5` y `--stage-future`: colores de los tipos de actividad
-  del timeline (`timeline.kinds` en `data/site.yaml`: `posgrado: 3` usa `--stage-3`). Para sumar una etapa, agregá
+- `--stage-1` … `--stage-5` y `--stage-future`: colores de las etapas del timeline.
+  El `stage: 3` de un módulo usa `--stage-3`. Para sumar una etapa, agregá
   `--stage-6: #...;` y usá `stage: 6`.
-- `--timeline-grid` y `--timeline-today`: líneas del eje del timeline y línea
-  punteada de "hoy".
+- `--timeline-line` y `--timeline-track`: conectores del timeline ya recorridos y
+  todavía no recorridos.
 - `--status-*`: texto y fondo de las etiquetas de estado de las ideas.
 
 Si cambiás colores de texto, revisá que el contraste contra su fondo siga siendo de
@@ -323,14 +329,13 @@ lychee --config ci/lychee.toml 'dist/**/*.html'
 ## Notas técnicas
 
 - **Sin frameworks ni librerías JS.** `script.js` hace cuatro cosas: arma el link de
-  email, maneja el switch de idioma, ubica "hoy" en el timeline y actualiza el
+  email, maneja el switch de idioma, recalcula qué módulos del timeline ya empezaron y actualiza el
   año del ©. Sin JavaScript la página se lee completa.
-- **Accesibilidad.** El timeline es una figura con una lista ordenada (`<ol>`) de
-  actividades, cada una con su título y su período en texto; el eje, las barras y
-  la línea de "hoy" son decoración (`aria-hidden`). Hay link para
+- **Accesibilidad.** El timeline es una lista ordenada (`<ol>`) de bloques, cada uno
+  con su título y su propia lista de módulos; los nodos y los conectores son
+  decoración (CSS y `<span>` con `aria-hidden`). Hay link para
   saltar al contenido y foco visible con teclado.
 - **Única dependencia externa:** la hoja de fuentes de Google Fonts.
 - **Validación de HTML.** `ci/htmlvalidate.json` usa las reglas recomendadas de
   html-validate con una sola excepción, `no-inline-style`: el timeline pasa sus
-  posición y el color de cada barra al CSS con variables en el atributo `style`
-  (`--s`, `--e`, `--t`, `--stage`).
+  color de cada módulo al CSS con la variable `--stage` en el atributo `style`.

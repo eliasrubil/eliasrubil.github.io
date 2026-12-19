@@ -24,78 +24,69 @@ contact:
   github: "[[TODO: URL completa de tu perfil de GitHub]]"
 
 # -----------------------------------------------------------------------------
-# Timeline (Gantt vertical: el tiempo corre hacia abajo)
-# Cada actividad es una columna, de izquierda a derecha en el orden de esta
-# lista. Todo lo que queda después de "hoy" se dibuja rayado (proyección); el
-# corte es automático: build.py lo calcula con la fecha del build y script.js
-# con la fecha de quien visita.
+# Timeline
+# Se dibuja en bloques, de arriba hacia abajo (orden cronológico). Cada bloque
+# es una fila con tres columnas: left, center, right. Los conectores entre
+# bloques se arman solos: cada módulo se une al módulo de su misma columna en el
+# bloque de arriba o, si esa columna está vacía, al de la columna central.
 #
-# Cada actividad necesita un `id` y sus textos en content/<idioma>.yaml, dentro
-# de timeline.items.<id>.
+# Cada bloque necesita un `id` y su título en content/<idioma>.yaml, dentro de
+# timeline.blocks.<id>. Cada módulo necesita un `id` y sus textos en
+# timeline.items.<id>.
 #
-#   kind    tipo de actividad: define el color y la entrada de la leyenda (ver `kinds`).
-#   start   año (2026) o fecha ("2026-03" / "2026-03-15").
-#   end     fecha de fin (incluida: "2028-12" llega hasta el final de diciembre),
-#           u `open` si no tiene fin: la barra se desvanece hacia el final del eje.
-#   segments  (opcional, en lugar de start/end) varias barras finas en paralelo
-#           dentro de la misma columna, cada una con su `id`, `start` y `end`. Su
-#           rótulo corto va en content/<idioma>.yaml → timeline.items.<id>.segments.
+#   column       left | center | right   (una sola tarjeta por columna y bloque)
+#   start        año (2024) o fecha ("2024-03" / "2024-03-15"). Sin `start`, el
+#                módulo es "a futuro". Mientras `start` no llegó, la tarjeta y su
+#                conector van grises y punteados; el cambio es automático.
+#   end          año de fin, o `present` si sigue en curso (muestra "–hoy").
+#                Si se omite, se muestra solo el año de inicio.
+#   start_label  (opcional) texto a mostrar en lugar del año de inicio.
+#   from         (opcional) id del módulo del bloque de arriba al que se une,
+#                si no querés la unión automática.
+#   stage        número de color: usa la variable --stage-<n> de style.css.
+#
+# En celulares los bloques se apilan en una sola columna; adentro de cada bloque
+# las tarjetas siguen el orden en que están escritas acá.
 # -----------------------------------------------------------------------------
 timeline:
-  # Años que cubre el eje: desde el 1 de enero de `from` hasta el 31 de diciembre de `to`.
-  axis:
-    from: 2024
-    to: 2030
-    # Alto relativo de cada año (1 = normal; si un año no figura, vale 1).
-    # Menos de 1 lo comprime (se marca con una banda gris y en la leyenda);
-    # más de 1 lo estira. Sirve para darle lugar al tramo con más actividad.
-    weights:
-      2024: 0.4
-      2025: 0.4
-      2026: 2.2
-      2027: 2.2
-      2028: 0.8
-      2029: 0.6
-      2030: 0.6
+  blocks:
+    - id: escuela
+      items:
+        - id: tecnico
+          column: center
+          start: 2016
+          end: 2022
+          stage: 1
 
-  # Tipos de actividad → color (número de --stage-<n> en style.css). El orden
-  # es el de la leyenda; los nombres visibles están en content/<idioma>.yaml.
-  kinds:
-    grado: 2
-    posgrado: 3
-    docencia: 4
-    profesional: 5
+    - id: universidad
+      items:
+        - id: ingenieria
+          column: center
+          start: 2024
+          end: present
+          stage: 2
 
-  items:
-    - id: ingenieria
-      kind: grado
-      start: "2024-01"
-      end: "2028-12"
+        - id: posgrado
+          column: right
+          start: 2026
+          end: present
+          stage: 3
 
-    - id: posgrado
-      kind: posgrado
-      segments:
-        - id: analisis
-          start: "2026-09"
-          end: "2026-12-15"   # terminado: fecha completa para que figure al 100 %
-        - id: algebra
-          start: "2026-09"
-          end: "2027-03"
+        - id: ayudantia
+          column: left
+          start: "2027-01"
+          end: 2027
+          stage: 4
 
-    - id: ayudantia
-      kind: docencia
-      start: "2027-01"
-      end: "2027-02"
+    - id: proximo
+      items:
+        - id: profesional
+          column: center
+          stage: future
 
-    - id: profesional
-      kind: profesional
-      start: "2027-03"
-      end: open
-
-    - id: maestria
-      kind: posgrado
-      start: "2029-03"
-      end: open
+        - id: futuro
+          column: right
+          stage: future
 
 # -----------------------------------------------------------------------------
 # Ideas

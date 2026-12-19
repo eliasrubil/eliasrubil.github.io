@@ -168,61 +168,41 @@
       <h2 class="section__title" id="timeline-title">{{ t.timeline.heading }}</h2>
 
       {#
-        Gantt vertical: el tiempo corre hacia abajo y cada actividad es una columna.
-        Lo que lee un lector de pantalla es la lista de actividades con su período;
-        el eje, las barras y la línea de "hoy" son decoración (aria-hidden).
-        Variables que pasan al CSS (fracciones del alto del eje, de 0 a 1):
-          --t      "hoy" (script.js lo recalcula con la fecha de quien visita, usando
-                   la escala por años de data-scale: cada año puede tener otro alto)
-          --s, --e inicio y fin de cada barra    --stage  color del tipo de actividad
-          --n, --i cantidad de barras en paralelo en la columna y posición de cada una
+        El timeline es una lista ordenada de bloques (de arriba hacia abajo) y cada
+        bloque, una lista de módulos ubicados en tres columnas (tl-col-1/2/3).
+        Los conectores de .tl-links son <span> vacíos, solo decorativos. build.py
+        marca con is-reached las tarjetas y conectores cuya fecha ya llegó, y
+        script.js lo recalcula con la fecha de quien visita, a partir de data-start.
+          --stage  color de la etapa del módulo
       #}
-      <figure class="gantt" data-scale="{{ timeline.scale }}" style="--t: {{ timeline.today }}; --lanes: {{ timeline['items'] | length }}; --axis-len: {{ timeline.length }}">
-        <div class="gantt__chart">
-          <div class="gantt__grid" aria-hidden="true">
-            {% for y in timeline.years %}
-            {% if y.compressed %}
-            <span class="gantt__band" style="--y: {{ y.y }}; --h: {{ y.h }}"></span>
-            {% endif %}
-            <span class="gantt__year" style="--y: {{ y.y }}">{{ y.year }}</span>
+      <ol class="timeline">
+        {% for block in timeline %}
+        <li class="tl-block">
+          {% if block.links %}
+          <div class="tl-links" aria-hidden="true">
+            {% for link in block.links %}
+            <span class="tl-link tl-link--{{ link.kind }} tl-col-{{ link.col }}{% if link.span %} tl-span-{{ link.span }}{% endif %}{{ ' is-reached' if link.reached }}"{% if link.start_iso %} data-start="{{ link.start_iso }}"{% endif %}></span>
             {% endfor %}
           </div>
-          <ol class="gantt__lanes">
-            {% for item in timeline['items'] %}
-            <li class="gantt__lane{{ ' gantt__lane--split' if item.segments | length > 1 }}" style="--stage: var(--stage-{{ item.stage }}); --n: {{ item.segments | length }}">
-              <p class="gantt__label">
-                <strong class="gantt__title">{{ item.title | mark_todo }}</strong>
-                {% if item.detail %}
-                <span class="gantt__detail">{{ item.detail | mark_todo }}</span>
-                {% endif %}
-                <span class="gantt__period">{{ item.period | mark_todo }}</span>
-              </p>
-              <div class="gantt__track" aria-hidden="true">
-                {% for seg in item.segments %}
-                <span class="gantt__seg{{ ' is-open' if seg.open }}" style="--i: {{ loop.index0 }}; --s: {{ seg.s }}; --e: {{ seg.e }}">
-                  <span class="gantt__bar gantt__bar--done"></span>
-                  <span class="gantt__bar gantt__bar--plan"></span>
-                  {% if seg.label %}
-                  <span class="gantt__seg-label">{{ seg.label }}</span>
-                  {% endif %}
-                </span>
-                {% endfor %}
-              </div>
+          {% endif %}
+          <h3 class="tl-block__title">{{ block.title | mark_todo }}</h3>
+          <ol class="tl-block__items">
+            {% for m in block['items'] %}
+            <li class="tl-item tl-col-{{ m.col }}{{ ' is-reached' if m.reached }}"{% if m.start_iso %} data-start="{{ m.start_iso }}"{% endif %} style="--stage: var(--stage-{{ m.stage }})">
+              <p class="tl-item__period">{{ m.period | mark_todo }}</p>
+              <h4 class="tl-item__title">{{ m.title | mark_todo }}</h4>
+              {% if m.place %}
+              <p class="tl-item__place">{{ m.place | mark_todo }}</p>
+              {% endif %}
+              {% if m.desc %}
+              <p class="tl-item__desc">{{ m.desc | mark_todo }}</p>
+              {% endif %}
             </li>
             {% endfor %}
           </ol>
-          <div class="gantt__today" aria-hidden="true"><span>{{ t.timeline.today }}</span></div>
-        </div>
-        <figcaption class="gantt__legend">
-          <em>{{ t.timeline.legend }}</em>
-          <ul>
-            {% for key in timeline.legend %}
-            <li class="gantt__key" style="--stage: var(--stage-{{ key.stage }})">{{ key.label }}</li>
-            {% endfor %}
-            <li class="gantt__key gantt__key--plan">{{ t.timeline.projection }}</li>
-          </ul>
-        </figcaption>
-      </figure>
+        </li>
+        {% endfor %}
+      </ol>
 
       <div class="now">
         <h3 class="now__title">{{ t.now.heading }}</h3>

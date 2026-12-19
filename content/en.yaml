@@ -28,7 +28,7 @@ hero:
   subtitle: "Advanced Industrial Engineering student · Applied mathematics and data science"
   # One paragraph per list item.
   bio:
-    - "I study Industrial Engineering at UNLP (Argentina) and want to bring that foundation to data analysis, machine learning models and AI-driven process automation, from n8n workflows to agent harnesses."
+    - "I study Industrial Engineering at UNLP (Argentina) and take graduate courses in mathematics alongside it. I want to bring that foundation to data analysis, machine learning models and AI-driven process automation, from n8n workflows to agent harnesses."
   photo_alt: "Portrait of Elias Rubil"
   photo_placeholder: "Placeholder for the photo"
   cv_label: "Download CV"
@@ -36,35 +36,37 @@ hero:
 
 timeline:
   heading: "Path"
-  today: "today"
-  since: "from"
-  legend: "Key:"
-  projection: "planned"
-  kinds:
-    grado: "undergraduate"
-    posgrado: "graduate"
-    docencia: "teaching"
-    profesional: "professional"
+  present: "present"
+  future: "Future"
+  # Block (row) titles, with the same ids as in data/site.yaml.
+  blocks:
+    escuela: "Technical school"
+    universidad: "University"
+    proximo: "Next steps"
+  # Text for each module. `period` (optional) replaces the computed years.
   items:
+    tecnico:
+      title: "Aeronautical Technician"
+      place: 'E.E.S.T. N° 7 "IMPA" (technical high school)'
     ingenieria:
       title: "Industrial Engineering"
-      detail: "UNLP · expected to graduate in late 2028"
+      place: "UNLP"
+      desc: "Currently in my 4th year, expecting to graduate in late 2028."
     posgrado:
-      title: "Graduate courses"
-      detail: "Functional Analysis (FA) and Linear Algebra (LA)"
-      segments:
-        analisis: "FA"
-        algebra: "LA"
+      title: "Graduate courses in mathematics"
+      desc: "In 2026 I completed an introductory course in Functional Analysis, and I'm finishing one in Linear Algebra."
     ayudantia:
-      title: "Teaching assistant"
-      detail: "Mathematics for Engineering, intensive course"
+      title: "Teaching assistant, intensive Mathematics for Engineering course"
       period: "Jan–Feb 2027"
+      place: "School of Engineering, UNLP"
+      desc: "I'll be a student teaching assistant in the intensive summer edition of the entry-level math course. It's my first teaching experience, and something I want to keep doing alongside my professional career."
     profesional:
       title: "First professional role"
-      detail: "looking"
-    maestria:
-      title: "Master's degree"
-      detail: "Mathematical Engineering (UBA) or AI (UdeSA)"
+      desc: "Looking for my first job, to pursue alongside graduate studies."
+      # Later on: which roles you are interested in.
+    futuro:
+      title: "Exploring graduate programs"
+      desc: "I'm considering two master's programs in Argentina: Mathematical Engineering at UBA and Artificial Intelligence at UdeSA."
 
 now:
   heading: "Right now"
