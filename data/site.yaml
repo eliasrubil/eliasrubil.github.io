@@ -77,7 +77,7 @@ timeline:
       segments:
         - id: analisis
           start: "2026-09"
-          end: "2026-12"
+          end: "2026-12-15"   # terminado: fecha completa para que figure al 100 %
         - id: algebra
           start: "2026-09"
           end: "2027-03"
