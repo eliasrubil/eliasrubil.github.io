@@ -2,7 +2,7 @@
  * JavaScript del sitio. Sin librerías. Cuatro tareas chicas e independientes:
  *   1. Armar el link de email (la dirección no está escrita en el HTML).
  *   2. Switch de idioma: recordar la elección y conservar la sección actual.
- *   3. Timeline: recalcular qué ya se alcanzó con la fecha de quien visita.
+ *   3. Timeline: ubicar "hoy" con la fecha de quien visita.
  *   4. Año del © al día.
  * La página funciona sin este archivo: el timeline queda con el estado
  * calculado en el build y el email muestra un texto alternativo.
@@ -46,13 +46,29 @@
   });
 
   /* 3. Timeline ----------------------------------------------------------
-     Misma regla que is_reached() en build.py, con la fecha actual: una
-     tarjeta o un conector está "alcanzado" si su data-start ya pasó. Lo que
-     no tiene data-start (a futuro) nunca se alcanza. */
-  var now = Date.now();
-  document.querySelectorAll('.timeline [data-start]').forEach(function (el) {
-    el.classList.toggle('is-reached', Date.parse(el.dataset.start) <= now);
-  });
+     Mismo cálculo que axis_fraction() en build.py, con la fecha actual: la
+     posición de "hoy" en el eje (0 = arriba, 1 = abajo). data-scale trae, por
+     año, dónde empieza y cuánto ocupa ("2026:0.1111:0.3056;..."), porque los
+     años pueden tener distinto alto. El CSS usa --t para la línea punteada y
+     para cortar cada barra entre sólido y rayado. */
+  var gantt = document.querySelector('.gantt[data-scale]');
+  if (gantt) {
+    var today = new Date();
+    var year = today.getFullYear();
+    var rows = gantt.dataset.scale.split(';').map(function (row) {
+      var parts = row.split(':');
+      return { year: +parts[0], y: +parts[1], h: +parts[2] };
+    });
+    var t = year < rows[0].year ? 0 : 1;
+    rows.forEach(function (row) {
+      if (row.year === year) {
+        var start = Date.UTC(year, 0, 1);
+        var within = (Date.UTC(year, today.getMonth(), today.getDate()) - start) / (Date.UTC(year + 1, 0, 1) - start);
+        t = row.y + within * row.h;
+      }
+    });
+    gantt.style.setProperty('--t', t.toFixed(4));
+  }
 
   /* 4. Año del © --------------------------------------------------------- */
   document.querySelectorAll('[data-current-year]').forEach(function (el) {

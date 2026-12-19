@@ -10,7 +10,7 @@
     7. Encabezado y navegación
     8. Inicio
     9. Secciones
-   10. Trayectoria (timeline)
+   10. Trayectoria (Gantt vertical)
    11. Ideas
    12. Widget (espacio reservado)
    13. Contacto / footer
@@ -89,9 +89,9 @@
   --stage-3: #6a4aa5;             /* posgrado */
   --stage-4: #a8326a;             /* docencia / actividades */
   --stage-5: #1b7285;             /* libre, para una etapa nueva */
-  --stage-future: #677184;        /* módulos a futuro */
-  --timeline-line: #8a93a3;       /* conectores ya recorridos */
-  --timeline-track: #c5ccd6;      /* conectores todavía no recorridos (punteados) */
+  --stage-future: #677184;        /* muestra de "proyección" en la leyenda */
+  --timeline-grid: #e1e5eb;       /* líneas de año y de columna del gráfico */
+  --timeline-today: #131a27;      /* línea punteada de "hoy" */
 
   /* Estados de las ideas (texto / fondo) */
   --status-idea-text: #485265;
@@ -534,218 +534,307 @@ body {
 
 
 /* ==========================================================================
-   10. TRAYECTORIA (TIMELINE)
-   Un <ol> de bloques (filas, en orden cronológico) y, en cada bloque, un <ol>
-   de módulos (tarjetas) en tres columnas: .tl-col-1 / -2 / -3 = left / center
-   / right. Los conectores son <span> vacíos y decorativos dentro de .tl-links,
-   la franja que separa cada bloque del de arriba:
-     .tl-link--up     baja desde la tarjeta de arriba hasta la mitad de la franja
-     .tl-link--h      tramo horizontal entre dos columnas (.tl-span-2 / -3 = cuántas cubre)
-     .tl-link--down   baja desde la mitad de la franja hasta la tarjeta de abajo
-   .is-reached (lo pone build.py y lo recalcula script.js con la fecha de hoy)
-   marca las tarjetas y conectores cuya fecha ya llegó; el resto va punteado.
-   Variable que llega desde el HTML: --stage (color de la etapa del módulo).
-   Hasta 60rem todo va en una sola columna; desde ahí se arma la grilla.
+   10. TRAYECTORIA (GANTT VERTICAL)
+   El tiempo corre hacia abajo; cada actividad es una columna (.gantt__lane).
+   La grilla tiene dos filas: arriba los rótulos, abajo el eje de tiempo.
+   Las columnas usan subgrid para que todos los rótulos terminen a la misma
+   altura y todas las barras compartan el mismo eje.
+   Variables que llegan desde el HTML (fracciones del alto del eje, 0 a 1):
+     --t       "hoy": lo anterior va sólido y lo posterior, rayado (proyección)
+     --s, --e  inicio y fin de la barra       --stage  color del tipo de actividad
+     --y, --h  posición y alto de cada año    --lanes  cantidad de columnas
+     --axis-len  suma de los pesos de los años (alto del eje = --year-h × --axis-len)
    ========================================================================== */
-.timeline {
-  --tl-gap: 1.25rem;              /* espacio entre columnas */
-  --tl-label: 8.5rem;             /* (grilla) ancho de la columna con los títulos de bloque */
-  --tl-links: 3rem;               /* (grilla) alto de la franja de conectores */
-  --tl-line: 2px;                 /* grosor de los conectores */
-  --tl-node: 0.875rem;            /* diámetro del nodo */
-  display: grid;
-  gap: 2.25rem;
-  padding: 0;
-  list-style: none;
+.gantt {
+  --axis-w: 3rem;                 /* columna de los años */
+  --year-h: 4.25rem;              /* alto de un año en el eje */
+  --bar-w: 1.375rem;              /* ancho de las barras */
+  --seg-gap: 0.375rem;            /* separación entre barras en paralelo */
+  --lane-gap: 0.75rem;            /* espacio entre columnas */
+  margin: 0;
 }
 
-.tl-block__title {
+.gantt__chart {
+  display: grid;
+  grid-template-columns: var(--axis-w) repeat(var(--lanes), minmax(0, 1fr));
+  grid-template-rows: auto calc(var(--year-h) * var(--axis-len));
+  column-gap: var(--lane-gap);
+}
+
+/* --- Eje: un rótulo y una línea tenue por año --- */
+.gantt__grid {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  border-bottom: 1px solid var(--timeline-grid);
+}
+
+/* Años comprimidos: banda gris de lado a lado, para que la escala no engañe */
+.gantt__band {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: var(--axis-w);
+  right: 0;
+  height: calc(var(--h) * 100%);
+  background: var(--color-bg-soft);
+}
+
+.gantt__year {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: 0;
+  right: 0;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  line-height: 1;
+  transform: translateY(-50%);
 }
 
-.tl-block__items {
+.gantt__year::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--axis-w);
+  right: 0;
+  border-top: 1px solid var(--timeline-grid);
+}
+
+/* --- Columnas --- */
+.gantt__lanes {
   display: grid;
-  gap: 1rem;
-  margin-top: 0.75rem;
+  grid-column: 2 / -1;
+  grid-row: 1 / 3;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
   padding: 0;
   list-style: none;
 }
 
-/* Los conectores solo tienen sentido en la grilla */
-.tl-links {
-  display: none;
+.gantt__lane {
+  display: grid;
+  grid-row: 1 / 3;
+  grid-template-rows: subgrid;
 }
 
-/* Tarjeta: en una columna, el color de la etapa va en el borde izquierdo */
-.tl-item {
-  position: relative;
-  padding: 0.875rem 1rem 1rem 1.125rem;
-  border: 1px solid var(--color-border);
-  border-left: 0.25rem solid var(--stage);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+/* Rótulo: título en negrita, detalle en gris y período en el color del tipo */
+.gantt__label {
+  align-self: end;
+  padding-bottom: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
 }
 
-/* Lo que todavía no empezó: punteado, gris y sin sombra */
-.tl-item:not(.is-reached) {
-  border-style: dashed;
-  border-color: var(--color-border-strong);
-  box-shadow: none;
+.gantt__title,
+.gantt__detail,
+.gantt__period {
+  display: block;
 }
 
-.tl-item__period {
+.gantt__title {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.gantt__detail {
+  margin-top: 0.125rem;
+  color: var(--color-text-muted);
+}
+
+.gantt__period {
+  margin-top: 0.375rem;
   color: var(--stage);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
 }
 
-.tl-item__title {
-  margin-top: 0.25rem;
-  font-family: var(--font-body);
-  font-size: 1.02rem;
-  font-weight: 600;
-  line-height: 1.3;
+/* Carril: línea tenue que marca la columna de punta a punta */
+.gantt__track {
+  position: relative;
 }
 
-.tl-item__place,
-.tl-item__desc {
-  margin-top: 0.25rem;
+.gantt__track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid var(--timeline-grid);
+}
+
+/* --- Tramos: una o varias barras en paralelo, centradas en la columna ---
+   Con --n > 1 cada barra se angosta a --seg-w y se separa --seg-gap. */
+.gantt__seg {
+  --seg-w: var(--bar-w);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% + (var(--i) - (var(--n) - 1) / 2) * (var(--seg-w) + var(--seg-gap)));
+  width: var(--seg-w);
+  transform: translateX(-50%);
+}
+
+.gantt__lane--split .gantt__seg {
+  --seg-w: calc(var(--bar-w) * 0.7);
+}
+
+/* Rótulo corto de cada tramo, justo arriba de donde empieza */
+.gantt__seg-label {
+  position: absolute;
+  top: calc(var(--s) * 100%);
+  left: 50%;
+  padding-bottom: 0.25rem;
+  color: var(--stage);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+/* --- Barras: el corte entre sólido y rayado cae en --t ("hoy") --- */
+.gantt__bar {
+  --cut: clamp(var(--s), var(--t), var(--e));
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.gantt__bar--done {
+  top: calc(var(--s) * 100%);
+  height: calc((var(--cut) - var(--s)) * 100%);
+  border-radius: 0.125rem 0.125rem 0 0;
+  background: var(--stage);
+}
+
+/* Proyección: rayado en el color del tipo, sin relleno sólido.
+   (--hatch se define acá y en la leyenda porque necesita el --stage de cada uno.) */
+.gantt__bar--plan,
+.gantt__key--plan::before {
+  --hatch: color-mix(in srgb, var(--stage) 60%, transparent);
+}
+
+.gantt__bar--plan {
+  top: calc(var(--cut) * 100%);
+  height: calc((var(--e) - var(--cut)) * 100%);
+  border-radius: 0 0 0.125rem 0.125rem;
+  background: repeating-linear-gradient(-45deg, var(--hatch) 0 0.1875rem, transparent 0.1875rem 0.5rem);
+  box-shadow: inset 0 0 0 1px var(--hatch);
+}
+
+/* Sin fecha de fin: la proyección se desvanece hacia el final del eje */
+.gantt__seg.is-open .gantt__bar--plan {
+  mask-image: linear-gradient(to bottom, black 35%, transparent);
+}
+
+/* --- "Hoy": línea punteada de lado a lado, con su rótulo a la derecha --- */
+.gantt__today {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  pointer-events: none;
+}
+
+.gantt__today::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--t) * 100%);
+  left: var(--axis-w);
+  right: 0;
+  border-top: 0.09375rem dashed var(--timeline-today);
+}
+
+.gantt__today span {
+  position: absolute;
+  top: calc(var(--t) * 100%);
+  right: 0;
+  padding-bottom: 0.125rem;
+  color: var(--timeline-today);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1;
+  transform: translateY(-100%);
+}
+
+/* --- Referencias, debajo del gráfico --- */
+.gantt__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.5rem;
   color: var(--color-text-muted);
   font-size: 0.9rem;
-  line-height: 1.45;
 }
 
-/* --- Grilla: títulos de bloque a la izquierda, módulos en tres columnas --- */
-@media (min-width: 60rem) {
-  .timeline {
-    gap: 0;
+.gantt__legend em {
+  color: var(--color-text);
+}
+
+.gantt__legend ul {
+  display: contents;
+  list-style: none;
+}
+
+.gantt__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.gantt__key::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.625rem;
+  border-radius: 0.125rem;
+  background: var(--stage);
+}
+
+.gantt__key--plan::before {
+  --stage: var(--stage-future);
+  background: repeating-linear-gradient(-45deg, var(--hatch) 0 0.125rem, transparent 0.125rem 0.375rem);
+  box-shadow: inset 0 0 0 1px var(--hatch);
+}
+
+/* --- Celulares: columnas angostas y rótulos girados --- */
+@media (max-width: 47.99rem) {
+  .gantt {
+    --axis-w: 2.25rem;
+    --year-h: 3.25rem;
+    --bar-w: 0.875rem;
+    --lane-gap: 0.25rem;
+    --seg-gap: 0.5rem;
   }
 
-  .tl-block {
-    display: grid;
-    grid-template-columns: var(--tl-label) minmax(0, 1fr);
-    column-gap: var(--tl-gap);
+  .gantt__seg-label {
+    font-size: 0.625rem;
   }
 
-  .tl-block__title {
-    grid-column: 1;
-    grid-row: 2;
-    padding-top: 1rem;
-    text-align: right;
-  }
-
-  .tl-links,
-  .tl-block__items {
-    display: grid;
-    grid-column: 2;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: var(--tl-gap);
-  }
-
-  .tl-links {
-    grid-row: 1;
-    grid-template-rows: var(--tl-links);
-  }
-
-  .tl-block__items {
-    grid-row: 2;
-    margin-top: 0;
-  }
-
-  /* Columna de cada tarjeta y de cada conector; todos en la misma fila */
-  .tl-col-1 { grid-column-start: 1; }
-  .tl-col-2 { grid-column-start: 2; }
-  .tl-col-3 { grid-column-start: 3; }
-
-  .tl-item,
-  .tl-link {
-    grid-row: 1;
-  }
-
-  /* En la grilla el color va en el nodo, no en el borde */
-  .tl-item,
-  .tl-item:not(.is-reached) {
-    border-left-width: 1px;
-    border-left-color: var(--color-border);
-  }
-
-  .tl-item:not(.is-reached) {
-    border-left-color: var(--color-border-strong);
-  }
-
-  /* Nodo sobre el borde superior: hueco y tenue hasta que se alcanza... */
-  .tl-item::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: var(--tl-node);
-    height: var(--tl-node);
-    border: 0.1875rem solid color-mix(in srgb, var(--stage) 45%, var(--color-bg));
-    border-radius: 50%;
-    background: var(--color-bg);
-    box-shadow: 0 0 0 0.25rem var(--color-bg);
-    transform: translate(-50%, -50%);
-  }
-
-  /* ...y lleno desde entonces */
-  .tl-item.is-reached::before {
-    border-color: var(--stage);
-    background: var(--stage);
-  }
-
-  /* Conectores: líneas hechas con un borde (sólido si se alcanzó, punteado si no) */
-  .tl-link {
-    border: 0 dashed var(--timeline-track);
-  }
-
-  .tl-link.is-reached {
-    border-style: solid;
-    border-color: var(--timeline-line);
-  }
-
-  .tl-link--up,
-  .tl-link--down {
+  .gantt__label {
     justify-self: center;
-    width: 0;
-    height: calc(var(--tl-links) / 2 + var(--tl-line) / 2);
-    border-left-width: var(--tl-line);
+    max-height: 11rem;
+    padding: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    text-align: start;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }
 
-  .tl-link--up {
-    align-self: start;
+  .gantt__detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .tl-link--down {
-    align-self: end;
-  }
-
-  /* El tramo horizontal va de centro a centro de columna: se le descuenta
-     media columna de cada lado (--span = cantidad de columnas que cubre). */
-  .tl-link--h {
-    align-self: center;
-    height: 0;
-    margin-inline: calc((100% - (var(--span) - 1) * var(--tl-gap)) / (2 * var(--span)));
-    border-top-width: var(--tl-line);
-  }
-
-  .tl-span-2 {
-    --span: 2;
-    grid-column-end: span 2;
-  }
-
-  .tl-span-3 {
-    --span: 3;
-    grid-column-end: span 3;
+  .gantt__period {
+    margin: 0 0.25rem 0 0;
   }
 }
 
