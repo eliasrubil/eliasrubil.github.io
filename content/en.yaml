@@ -40,7 +40,6 @@ timeline:
   since: "from"
   legend: "Key:"
   projection: "planned"
-  compressed: "compressed years"
   kinds:
     grado: "undergraduate"
     posgrado: "graduate"

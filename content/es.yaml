@@ -42,7 +42,6 @@ timeline:
   since: "desde"                  # período de lo que no tiene fin: "desde 2029"
   legend: "Referencias:"
   projection: "proyección"        # leyenda de las barras rayadas
-  compressed: "años comprimidos"  # leyenda de la banda gris (años con peso menor a 1)
   # Nombres de los tipos de actividad (colores de la leyenda), mismos id que en data/site.yaml.
   kinds:
     grado: "carrera de grado"

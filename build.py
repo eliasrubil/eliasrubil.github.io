@@ -250,7 +250,6 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
         "scale": ";".join(f"{row['year']}:{row['y']}:{row['h']}" for row in scale),
         "years": [{**row, "compressed": row["weight"] < 1} for row in scale],
         "length": sum(row["weight"] for row in scale),
-        "compressed": any(row["weight"] < 1 for row in scale),
         "today": axis_fraction(today, scale),
         "legend": [{"stage": stage, "label": kind_labels[kind]} for kind, stage in kinds.items()],
         "items": items,

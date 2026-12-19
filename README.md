@@ -144,7 +144,7 @@ Detalles:
 - **Tipos y leyenda.** `timeline.kinds` asocia cada tipo con un color
   (`--stage-<n>` de `style.css`); sus nombres visibles están en `timeline.kinds` de
   cada YAML de `content/`. La leyenda se arma sola con esos tipos, más
-  "proyección" y "hoy".
+  "proyección".
 - **`end: open`** dibuja la proyección desvaneciéndose hasta el final del eje.
 - **En celulares** las columnas se angostan, los rótulos se giran y el `detail` se
   oculta (sigue disponible para lectores de pantalla). Con más de 5 o 6

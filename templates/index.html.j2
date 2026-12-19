@@ -220,10 +220,6 @@
             <li class="gantt__key" style="--stage: var(--stage-{{ key.stage }})">{{ key.label }}</li>
             {% endfor %}
             <li class="gantt__key gantt__key--plan">{{ t.timeline.projection }}</li>
-            <li class="gantt__key gantt__key--today">{{ t.timeline.today }}</li>
-            {% if timeline.compressed %}
-            <li class="gantt__key gantt__key--compressed">{{ t.timeline.compressed }}</li>
-            {% endif %}
           </ul>
         </figcaption>
       </figure>
