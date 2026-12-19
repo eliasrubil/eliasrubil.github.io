@@ -56,7 +56,10 @@ timeline:
       detail: "UNLP · egreso proyectado a fines de 2028"
     posgrado:
       title: "Cursos de posgrado"
-      detail: "Análisis Funcional y Álgebra Lineal"
+      detail: "Análisis Funcional (AF) y Álgebra Lineal (ÁL)"
+      segments:                   # rótulo corto sobre cada barra
+        analisis: "AF"
+        algebra: "ÁL"
     ayudantia:
       title: "Ayudantía"
       detail: "Matemática para Ingeniería, curso intensivo"

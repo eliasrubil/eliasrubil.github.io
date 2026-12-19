@@ -548,6 +548,7 @@ body {
   --axis-w: 3rem;                 /* columna de los años */
   --year-h: 4.25rem;              /* alto de un año en el eje */
   --bar-w: 1.375rem;              /* ancho de las barras */
+  --seg-gap: 0.375rem;            /* separación entre barras en paralelo */
   --lane-gap: 0.75rem;            /* espacio entre columnas */
   margin: 0;
 }
@@ -653,13 +654,43 @@ body {
   border-left: 1px solid var(--timeline-grid);
 }
 
+/* --- Tramos: una o varias barras en paralelo, centradas en la columna ---
+   Con --n > 1 cada barra se angosta a --seg-w y se separa --seg-gap. */
+.gantt__seg {
+  --seg-w: var(--bar-w);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% + (var(--i) - (var(--n) - 1) / 2) * (var(--seg-w) + var(--seg-gap)));
+  width: var(--seg-w);
+  transform: translateX(-50%);
+}
+
+.gantt__lane--split .gantt__seg {
+  --seg-w: calc(var(--bar-w) * 0.7);
+}
+
+/* Rótulo corto de cada tramo, justo arriba de donde empieza */
+.gantt__seg-label {
+  position: absolute;
+  top: calc(var(--s) * 100%);
+  left: 50%;
+  padding-bottom: 0.25rem;
+  color: var(--stage);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
 /* --- Barras: el corte entre sólido y rayado cae en --t ("hoy") --- */
 .gantt__bar {
   --cut: clamp(var(--s), var(--t), var(--e));
   position: absolute;
-  left: 50%;
-  width: var(--bar-w);
-  transform: translateX(-50%);
+  left: 0;
+  width: 100%;
 }
 
 .gantt__bar--done {
@@ -685,7 +716,7 @@ body {
 }
 
 /* Sin fecha de fin: la proyección se desvanece hacia el final del eje */
-.gantt__lane.is-open .gantt__bar--plan {
+.gantt__seg.is-open .gantt__bar--plan {
   mask-image: linear-gradient(to bottom, black 35%, transparent);
 }
 
@@ -772,6 +803,11 @@ body {
     --year-h: 3.25rem;
     --bar-w: 0.875rem;
     --lane-gap: 0.25rem;
+    --seg-gap: 0.5rem;
+  }
+
+  .gantt__seg-label {
+    font-size: 0.625rem;
   }
 
   .gantt__label {

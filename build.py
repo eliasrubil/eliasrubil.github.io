@@ -171,19 +171,40 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
         kind = raw.get("kind")
         if kind not in kinds:
             raise BuildError(f"{where}: `kind` tiene que ser uno de {', '.join(kinds)} (es {kind!r})")
-        if raw.get("start") is None or raw.get("end") is None:
-            raise BuildError(f"{where}: faltan `start` o `end` (para una actividad sin fin, usá `end: open`)")
         seen.add(iid)
-
-        start = parse_date(raw["start"], where)
-        is_open = raw["end"] == "open"
-        end = axis_end if is_open else parse_end(raw["end"], where)
-        if end <= start:
-            raise BuildError(f"{where}: `end` tiene que ser posterior a `start`")
-        if start < axis_start or end > axis_end:
-            warn(f"{where}: queda fuera del eje {first_year}–{last_year}; se recorta (ajustá timeline.axis)")
-
         text = item_texts[iid]
+
+        # Una actividad es una barra (start/end) o varias en paralelo (segments).
+        raw_segments = raw.get("segments") or [{"id": None, "start": raw.get("start"), "end": raw.get("end")}]
+        segment_labels = text.get("segments") or {}
+        segments = []
+        for s_pos, seg in enumerate(raw_segments, start=1):
+            s_where = f"{where}.segments[{s_pos}] ({seg.get('id')})" if raw.get("segments") else where
+            if seg.get("start") is None or seg.get("end") is None:
+                raise BuildError(f"{s_where}: faltan `start` o `end` (para una actividad sin fin, usá `end: open`)")
+            seg_start = parse_date(seg["start"], s_where)
+            seg_open = seg["end"] == "open"
+            seg_end = axis_end if seg_open else parse_end(seg["end"], s_where)
+            if seg_end <= seg_start:
+                raise BuildError(f"{s_where}: `end` tiene que ser posterior a `start`")
+            if seg_start < axis_start or seg_end > axis_end:
+                warn(f"{s_where}: queda fuera del eje {first_year}–{last_year}; se recorta (ajustá timeline.axis)")
+            if raw.get("segments") and seg.get("id") not in segment_labels:
+                raise BuildError(f"content/{lang}.yaml: falta el rótulo de timeline.items.{iid}.segments.{seg.get('id')}")
+            segments.append({
+                "label": segment_labels.get(seg.get("id")) if raw.get("segments") else None,
+                "s": axis_fraction(seg_start, axis_start, axis_end),
+                "e": axis_fraction(seg_end, axis_start, axis_end),
+                "open": seg_open,
+                "start": seg_start,
+                "end": seg_end,
+            })
+        start = min(seg["start"] for seg in segments)
+        end = max(seg["end"] for seg in segments)
+        is_open = any(seg["open"] for seg in segments)
+        for seg in segments:
+            del seg["start"], seg["end"]
+
         if is_open:
             period = f"{labels['since']} {start.year}"
         else:
@@ -192,9 +213,7 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
         items.append({
             "id": iid,
             "stage": kinds[kind],
-            "s": axis_fraction(start, axis_start, axis_end),
-            "e": axis_fraction(end, axis_start, axis_end),
-            "open": is_open,
+            "segments": segments,
             "period": text.get("period") or period,
             "title": text["title"],
             "detail": text.get("detail"),

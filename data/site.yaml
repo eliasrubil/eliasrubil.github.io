@@ -37,6 +37,9 @@ contact:
 #   start   año (2026) o fecha ("2026-03" / "2026-03-15").
 #   end     fecha de fin (incluida: "2028-12" llega hasta el final de diciembre),
 #           u `open` si no tiene fin: la barra se desvanece hacia el final del eje.
+#   segments  (opcional, en lugar de start/end) varias barras finas en paralelo
+#           dentro de la misma columna, cada una con su `id`, `start` y `end`. Su
+#           rótulo corto va en content/<idioma>.yaml → timeline.items.<id>.segments.
 # -----------------------------------------------------------------------------
 timeline:
   # Años que cubre el eje: desde el 1 de enero de `from` hasta el 31 de diciembre de `to`.
@@ -55,13 +58,18 @@ timeline:
   items:
     - id: ingenieria
       kind: grado
-      start: "2024-03"
+      start: "2024-01"
       end: "2028-12"
 
     - id: posgrado
       kind: posgrado
-      start: "2026-03"
-      end: "2027-03"
+      segments:
+        - id: analisis
+          start: "2026-09"
+          end: "2026-12"
+        - id: algebra
+          start: "2026-09"
+          end: "2027-03"
 
     - id: ayudantia
       kind: docencia

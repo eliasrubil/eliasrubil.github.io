@@ -51,7 +51,10 @@ timeline:
       detail: "UNLP · expected to graduate in late 2028"
     posgrado:
       title: "Graduate courses"
-      detail: "Functional Analysis and Linear Algebra"
+      detail: "Functional Analysis (FA) and Linear Algebra (LA)"
+      segments:
+        analisis: "FA"
+        algebra: "LA"
     ayudantia:
       title: "Teaching assistant"
       detail: "Mathematics for Engineering, intensive course"
