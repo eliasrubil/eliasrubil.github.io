@@ -46,6 +46,17 @@ timeline:
   axis:
     from: 2024
     to: 2030
+    # Alto relativo de cada año (1 = normal; si un año no figura, vale 1).
+    # Menos de 1 lo comprime (se marca con una banda gris y en la leyenda);
+    # más de 1 lo estira. Sirve para darle lugar al tramo con más actividad.
+    weights:
+      2024: 0.4
+      2025: 0.4
+      2026: 2.2
+      2027: 2.2
+      2028: 0.8
+      2029: 0.6
+      2030: 0.6
 
   # Tipos de actividad → color (número de --stage-<n> en style.css). El orden
   # es el de la leyenda; los nombres visibles están en content/<idioma>.yaml.

@@ -172,14 +172,18 @@
         Lo que lee un lector de pantalla es la lista de actividades con su período;
         el eje, las barras y la línea de "hoy" son decoración (aria-hidden).
         Variables que pasan al CSS (fracciones del alto del eje, de 0 a 1):
-          --t      "hoy" (script.js lo recalcula con la fecha de quien visita)
+          --t      "hoy" (script.js lo recalcula con la fecha de quien visita, usando
+                   la escala por años de data-scale: cada año puede tener otro alto)
           --s, --e inicio y fin de cada barra    --stage  color del tipo de actividad
           --n, --i cantidad de barras en paralelo en la columna y posición de cada una
       #}
-      <figure class="gantt" data-axis-start="{{ timeline.axis_start }}" data-axis-end="{{ timeline.axis_end }}" style="--t: {{ timeline.today }}; --lanes: {{ timeline['items'] | length }}; --years: {{ timeline.years | length }}">
+      <figure class="gantt" data-scale="{{ timeline.scale }}" style="--t: {{ timeline.today }}; --lanes: {{ timeline['items'] | length }}; --axis-len: {{ timeline.length }}">
         <div class="gantt__chart">
           <div class="gantt__grid" aria-hidden="true">
             {% for y in timeline.years %}
+            {% if y.compressed %}
+            <span class="gantt__band" style="--y: {{ y.y }}; --h: {{ y.h }}"></span>
+            {% endif %}
             <span class="gantt__year" style="--y: {{ y.y }}">{{ y.year }}</span>
             {% endfor %}
           </div>
@@ -217,6 +221,9 @@
             {% endfor %}
             <li class="gantt__key gantt__key--plan">{{ t.timeline.projection }}</li>
             <li class="gantt__key gantt__key--today">{{ t.timeline.today }}</li>
+            {% if timeline.compressed %}
+            <li class="gantt__key gantt__key--compressed">{{ t.timeline.compressed }}</li>
+            {% endif %}
           </ul>
         </figcaption>
       </figure>

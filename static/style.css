@@ -542,7 +542,8 @@ body {
    Variables que llegan desde el HTML (fracciones del alto del eje, 0 a 1):
      --t       "hoy": lo anterior va sólido y lo posterior, rayado (proyección)
      --s, --e  inicio y fin de la barra       --stage  color del tipo de actividad
-     --y       posición de cada línea de año  --lanes  cantidad de columnas
+     --y, --h  posición y alto de cada año    --lanes  cantidad de columnas
+     --axis-len  suma de los pesos de los años (alto del eje = --year-h × --axis-len)
    ========================================================================== */
 .gantt {
   --axis-w: 3rem;                 /* columna de los años */
@@ -556,7 +557,7 @@ body {
 .gantt__chart {
   display: grid;
   grid-template-columns: var(--axis-w) repeat(var(--lanes), minmax(0, 1fr));
-  grid-template-rows: auto calc(var(--year-h) * var(--years));
+  grid-template-rows: auto calc(var(--year-h) * var(--axis-len));
   column-gap: var(--lane-gap);
 }
 
@@ -566,6 +567,16 @@ body {
   grid-column: 1 / -1;
   grid-row: 2;
   border-bottom: 1px solid var(--timeline-grid);
+}
+
+/* Años comprimidos: banda gris de lado a lado, para que la escala no engañe */
+.gantt__band {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: var(--axis-w);
+  right: 0;
+  height: calc(var(--h) * 100%);
+  background: var(--color-bg-soft);
 }
 
 .gantt__year {
@@ -787,6 +798,11 @@ body {
   --stage: var(--stage-future);
   background: repeating-linear-gradient(-45deg, var(--hatch) 0 0.125rem, transparent 0.125rem 0.375rem);
   box-shadow: inset 0 0 0 1px var(--hatch);
+}
+
+.gantt__key--compressed::before {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-soft);
 }
 
 .gantt__key--today::before {

@@ -127,10 +127,32 @@ def parse_end(value, where: str) -> date:
     return parse_date(value, where) + timedelta(days=1)
 
 
-def axis_fraction(day: date, axis_start: date, axis_end: date) -> float:
+def axis_scale(first_year: int, last_year: int, weights: dict) -> list[dict]:
+    """Escala del eje por tramos: cada año ocupa una fracción proporcional a su peso.
+
+    Devuelve, por año, dónde empieza (`y`) y cuánto ocupa (`h`), en fracciones
+    del alto total. script.js recibe esta misma tabla para ubicar "hoy".
+    """
+    raw = {y: float(weights.get(y, 1)) for y in range(first_year, last_year + 1)}
+    if any(w <= 0 for w in raw.values()):
+        raise BuildError("data/site.yaml: los pesos de timeline.axis.weights tienen que ser mayores que 0")
+    total, position, scale = sum(raw.values()), 0.0, []
+    for year, weight in raw.items():
+        scale.append({"year": year, "y": round(position / total, 4), "h": round(weight / total, 4), "weight": weight})
+        position += weight
+    return scale
+
+
+def axis_fraction(day: date, scale: list[dict]) -> float:
     """Posición de una fecha en el eje: 0 = arriba (inicio), 1 = abajo (fin)."""
-    total = (axis_end - axis_start).days
-    return round(min(max((day - axis_start).days / total, 0.0), 1.0), 4)
+    if day.year < scale[0]["year"]:
+        return 0.0
+    for row in scale:
+        if row["year"] == day.year:
+            start = date(day.year, 1, 1)
+            within = (day - start).days / (date(day.year + 1, 1, 1) - start).days
+            return round(row["y"] + within * row["h"], 4)
+    return 1.0
 
 
 def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
@@ -151,7 +173,7 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
     if last_year < first_year:
         raise BuildError("data/site.yaml: timeline.axis.to tiene que ser mayor o igual que timeline.axis.from")
     axis_start, axis_end = date(first_year, 1, 1), date(last_year + 1, 1, 1)
-    years = list(range(first_year, last_year + 1))
+    scale = axis_scale(first_year, last_year, axis.get("weights") or {})
 
     kinds = config["kinds"]
     for kind in kinds:
@@ -193,8 +215,8 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
                 raise BuildError(f"content/{lang}.yaml: falta el rótulo de timeline.items.{iid}.segments.{seg.get('id')}")
             segments.append({
                 "label": segment_labels.get(seg.get("id")) if raw.get("segments") else None,
-                "s": axis_fraction(seg_start, axis_start, axis_end),
-                "e": axis_fraction(seg_end, axis_start, axis_end),
+                "s": axis_fraction(seg_start, scale),
+                "e": axis_fraction(seg_end, scale),
                 "open": seg_open,
                 "start": seg_start,
                 "end": seg_end,
@@ -224,10 +246,12 @@ def build_timeline(shared: dict, texts: dict, lang: str, today: date) -> dict:
         warn(f"content/{lang}.yaml: timeline.items tiene textos sin actividad en data/site.yaml: {', '.join(sorted(unused))}")
 
     return {
-        "axis_start": axis_start.isoformat(),
-        "axis_end": axis_end.isoformat(),
-        "years": [{"year": y, "y": axis_fraction(date(y, 1, 1), axis_start, axis_end)} for y in years],
-        "today": axis_fraction(today, axis_start, axis_end),
+        # "2024:0:0.0556;2025:..." → año, inicio y alto de cada año (lo lee script.js)
+        "scale": ";".join(f"{row['year']}:{row['y']}:{row['h']}" for row in scale),
+        "years": [{**row, "compressed": row["weight"] < 1} for row in scale],
+        "length": sum(row["weight"] for row in scale),
+        "compressed": any(row["weight"] < 1 for row in scale),
+        "today": axis_fraction(today, scale),
         "legend": [{"stage": stage, "label": kind_labels[kind]} for kind, stage in kinds.items()],
         "items": items,
     }

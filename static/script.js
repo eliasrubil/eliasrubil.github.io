@@ -47,14 +47,27 @@
 
   /* 3. Timeline ----------------------------------------------------------
      Mismo cálculo que axis_fraction() en build.py, con la fecha actual: la
-     posición de "hoy" en el eje (0 = arriba, 1 = abajo). El CSS usa --t para
-     la línea punteada y para cortar cada barra entre sólido y rayado. */
-  var gantt = document.querySelector('.gantt[data-axis-start][data-axis-end]');
+     posición de "hoy" en el eje (0 = arriba, 1 = abajo). data-scale trae, por
+     año, dónde empieza y cuánto ocupa ("2026:0.1111:0.3056;..."), porque los
+     años pueden tener distinto alto. El CSS usa --t para la línea punteada y
+     para cortar cada barra entre sólido y rayado. */
+  var gantt = document.querySelector('.gantt[data-scale]');
   if (gantt) {
-    var axisStart = Date.parse(gantt.dataset.axisStart);
-    var axisEnd = Date.parse(gantt.dataset.axisEnd);
-    var t = (Date.now() - axisStart) / (axisEnd - axisStart);
-    gantt.style.setProperty('--t', Math.min(Math.max(t, 0), 1).toFixed(4));
+    var today = new Date();
+    var year = today.getFullYear();
+    var rows = gantt.dataset.scale.split(';').map(function (row) {
+      var parts = row.split(':');
+      return { year: +parts[0], y: +parts[1], h: +parts[2] };
+    });
+    var t = year < rows[0].year ? 0 : 1;
+    rows.forEach(function (row) {
+      if (row.year === year) {
+        var start = Date.UTC(year, 0, 1);
+        var within = (Date.UTC(year, today.getMonth(), today.getDate()) - start) / (Date.UTC(year + 1, 0, 1) - start);
+        t = row.y + within * row.h;
+      }
+    });
+    gantt.style.setProperty('--t', t.toFixed(4));
   }
 
   /* 4. Año del © --------------------------------------------------------- */
